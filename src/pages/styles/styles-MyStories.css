@@ -1,49 +1,37 @@
-/* Contenedor principal de las historias */
-.div-historias {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 20px;
-}
-
-/* Título de la página */
-.div-historias h1 {
-    font-size: 1.8rem;
-    color: #17a2b8;
-    text-align: center;
-    margin-bottom: 20px;
-}
-
-/* Mensaje de carga */
-.div-historias p {
-    text-align: center;
-    font-size: 1.1rem;
-    color: #555;
-}
-
-/* Estilos para las tarjetas de historias */
-.story-card {
-    margin: 10px 0;
+.stories-header-actions {
     display: flex;
-    flex-direction: column;
-    padding: 15px;
-    background-color: #fafafa;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.view-toggle-group {
+    display: flex;
+    background: rgba(255, 255, 255, 0.18);
+    padding: 4px;
     border-radius: 8px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    transition: box-shadow 0.3s ease, transform 0.2s ease;
-    overflow: hidden;
-    /* Evita que el contenido sobresalga del div */
-    text-overflow: ellipsis;
-    /* Añade puntos suspensivos al final si el texto es demasiado largo */
-    white-space: normal;
-    /* Mantiene el texto en una sola línea */
+    gap: 4px;
 }
 
-
-.story-card:hover {
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
-    transform: translateY(-4px);
+.toggle-btn {
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
 }
 
-.div-storys {
-    padding-top: 15px;
+.toggle-btn.active {
+    background: #ffffff;
+    color: var(--primary-dark);
+}
+
+.stories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
 }

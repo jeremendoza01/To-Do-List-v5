@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { API_URL } from "../api";
+import { supabase } from "../utils/supabase";
 
 export const useFetchTasksStory = (storyId) => {
     const [state, setState] = useState({
@@ -9,30 +9,31 @@ export const useFetchTasksStory = (storyId) => {
 
     const fetchTasks = useCallback(async () => {
         if (!storyId) {
-            console.warn('No storyId provided.');
             setState({ data: [], loading: false });
             return;
         }
 
         setState((prev) => ({ ...prev, loading: true }));
         try {
-            const url = `${API_URL}/stories/${storyId}/tasks`;
-            const response = await fetch(url, {
-                method: 'GET',
-                headers: {
-                    'Content-type': 'application/json',
-                    auth: localStorage.getItem('authToken'),
-                },
-            });
+            const { data, error } = await supabase
+                .from("tasks")
+                .select("*")
+                .eq("story_id", storyId)
+                .order("created", { ascending: true });
 
-            if (!response.ok) {
-                console.error(`Error HTTP: ${response.status}`);
+            if (error) {
+                console.error("Error fetching tasks:", error);
                 setState({ data: [], loading: false });
                 return;
             }
 
-            const result = await response.json();
-            setState({ data: result.data || [], loading: false });
+            const normalized = (data || []).map((t) => ({
+                ...t,
+                _id: t.id,
+                story: t.story_id,
+            }));
+
+            setState({ data: normalized, loading: false });
         } catch (error) {
             console.error("Error fetching tasks:", error);
             setState({ data: [], loading: false });
@@ -46,8 +47,6 @@ export const useFetchTasksStory = (storyId) => {
     return {
         data: state.data,
         loading: state.loading,
-        refetch: fetchTasks, // Proveer refetch para recargar las tareas
+        refetch: fetchTasks,
     };
 };
-
-

@@ -1,76 +1,52 @@
-/* styles.css */
-.div-projects-card {
-    display: flex;
-    flex-direction: column;
-    margin: 10px;
-    /* padding: 10px; */
-    min-width: 25em;
-    border: 1px solid #ccc;
-    border-radius: 10px;
-    transition: box-shadow 0.3s ease-in-out;
-}
-
 .link-project {
     text-decoration: none;
-
     color: inherit;
+    display: block;
 }
 
 .card-project {
-    background-color: #f5f5f5;
-    padding: 20px;
-    border-radius: 10px;
-    text-align: center;
-
-    transition: background-color 0.3s ease-in-out;
-}
-
-.card-project h2 {
-    margin: 0;
-    font-size: 1.3rem;
+    background-color: #ffffff;
+    border: 1px solid var(--border-color);
+    border-left: 5px solid var(--primary);
+    padding: 22px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 170px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    transition: all 0.2s ease;
 }
 
 .card-project:hover {
-    background-color: #e0e0e0;
-    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+    transform: translateY(-4px);
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.1);
+    border-color: var(--primary);
 }
 
-/* styles-MyProjects.css */
-.container {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 20px;
+.card-project-icon {
+    font-size: 1.8rem;
+    margin-bottom: 10px;
 }
 
-.h2-projects {
-    font-size: 2rem;
-    margin-bottom: 20px;
+.name-proyect {
+    margin: 0 0 8px;
+    font-size: 1.22rem;
+    color: var(--text-main);
+    text-align: left;
 }
 
-button.button-submit {
-    background-color: #4caf50;
-    color: white;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: background-color 0.3s ease-in-out;
+.desc-proyect {
+    margin: 0 0 16px;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    text-align: left;
+    line-height: 1.45;
 }
 
-button.button-submit:hover {
-    background-color: #45a049;
-}
-
-.input {
-    width: calc(100% - 22px);
-    padding: 10px;
-    margin: 5px 0;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-}
-
-@media (max-width: 550px) {
-    .div-projects-card {
-        min-width: 20em;
-    }
+.card-project-cta {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--primary);
+    text-align: right;
 }

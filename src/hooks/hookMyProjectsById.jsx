@@ -1,55 +1,47 @@
-import { useState, useEffect } from "react";
-import { API_URL } from "../api"
+import { useCallback, useEffect, useState } from "react";
+import { supabase } from "../utils/supabase";
+
 export const useFetchProjectsById = (projectId) => {
-
-    const getProjectsById = async (projectId) => {
-        const url = `${API_URL}/projects/${projectId}`
-
-        const response = await fetch(url, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-                auth: localStorage.getItem('authToken'),
-            }
-        });
-
-        if (!response.ok) {
-            throw new Error(`Error: ${response.status}`);
-        }
-
-        const { data } = await response.json();
-
-        return data;
-    }
-
     const [state, setState] = useState({
         data: null,
-        loading: true
+        loading: true,
     });
 
-    useEffect(() => {
+    const fetchProject = useCallback(async () => {
         if (!projectId) {
-            setState({
-                data: null,
-                loading: false
-            });
+            setState({ data: null, loading: false });
             return;
         }
 
-        getProjectsById(projectId)
-            .then(project => {
-                setState({
-                    data: project,
-                    loading: false
-                });
-            })
-            .catch(() => {
-                setState({
-                    data: null,
-                    loading: false
-                });
-            });
-    }, [projectId]); // Agregado projectId como dependencia
+        setState((prev) => ({ ...prev, loading: true }));
+        try {
+            const { data, error } = await supabase
+                .from("projects")
+                .select("*")
+                .eq("id", projectId)
+                .maybeSingle();
 
-    return state;
-}
+            if (error || !data) {
+                setState({ data: null, loading: false });
+                return;
+            }
+
+            setState({
+                data: {
+                    ...data,
+                    _id: data.id,
+                    members: data.members || [],
+                },
+                loading: false,
+            });
+        } catch {
+            setState({ data: null, loading: false });
+        }
+    }, [projectId]);
+
+    useEffect(() => {
+        fetchProject();
+    }, [fetchProject]);
+
+    return { ...state, refetch: fetchProject };
+};

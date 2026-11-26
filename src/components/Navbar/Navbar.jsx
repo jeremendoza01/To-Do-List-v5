@@ -19,7 +19,10 @@ function Navbar() {
                 <div className="div-header">
                     <HiMenu className='icon-navbar' onClick={toggleSidebar} />
                     <h1 className='logo-navbar'>TASK TRACKER</h1>
-                    <Link to={"/login"} className='text-login'>Login</Link>
+                    <div className='nav-auth-buttons'>
+                        <Link to={"/login"} className='text-login'>Login</Link>
+                        <Link to={"/register"} className='text-register'>Registrarse</Link>
+                    </div>
                 </div>
             </header>
             <div className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>

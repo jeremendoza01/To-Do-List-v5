@@ -1,11 +1,12 @@
-import { useParams } from 'react-router-dom';
-import { useMemo } from 'react';
+import { useParams } from "react-router-dom";
+import { useMemo, useState } from "react";
 import "../pages/styles/styles-ProjectDetails.css";
 import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
 import { useFetchProjectsById } from "../hooks/hookMyProjectsById";
-import { useFetchEpics } from '../hooks/hookEpics';
+import { useFetchEpics } from "../hooks/hookEpics";
 import { useFetchUsersById } from "../hooks/hookUsersById";
 import { EpicCard } from "../components/EpicCard/EpicCard";
+import { supabase } from "../utils/supabase";
 
 const ProjectDetails = () => {
     const { projectId } = useParams();
@@ -14,54 +15,163 @@ const ProjectDetails = () => {
     const membersIds = useMemo(() => project?.members || [], [project]);
     const { data: owner, loading: loadingOwner } = useFetchUsersById(project?.owner);
     const { data: members, loading: loadingMembers } = useFetchUsersById(membersIds);
-    const { data: epics, loading: loadingEpics } = useFetchEpics(projectId);
+    const { data: epics, loading: loadingEpics, refetch: refetchEpics } = useFetchEpics(projectId);
+
+    const [showEpicForm, setShowEpicForm] = useState(false);
+    const [epicName, setEpicName] = useState("");
+    const [epicDesc, setEpicDesc] = useState("");
+    const [epicIcon, setEpicIcon] = useState("📌");
+    const [submitting, setSubmitting] = useState(false);
+
+    const handleCreateEpic = async (e) => {
+        e.preventDefault();
+        if (!epicName.trim() || !projectId) return;
+        setSubmitting(true);
+
+        const { error } = await supabase.from("epics").insert([
+            {
+                project_id: projectId,
+                name: epicName.trim(),
+                description: epicDesc.trim() || "Sin descripción",
+                icon: epicIcon || "📌",
+            },
+        ]);
+
+        if (!error) {
+            setEpicName("");
+            setEpicDesc("");
+            setShowEpicForm(false);
+            refetchEpics();
+        }
+        setSubmitting(false);
+    };
 
     return (
         <>
             <NavbarLogged />
             <div className="container-project">
-                <h1 className="h1-detalles">Detalles del proyecto</h1>
-                {loading && <h3 className="h3-loading">Cargando detalles del proyecto...</h3>}
+                {loading && <div className="empty-state-card">Cargando detalles del proyecto...</div>}
                 {project && (
                     <>
-                        <div>
-                            <h2 className="project-name">{project.name} {project.icon}</h2>
-                            <p className="project-description">{project.description}</p>
-                            <div className="div-property-proyect">
-                                <p className="project-property">Propietario:</p>
-                                {loadingOwner ? 'Cargando propietario...' :
-                                    owner && owner.length > 0 && owner[0]?.name
-                                        ? <h3 className="project-owner-name">{owner[0].name.first} {owner[0].name.last}</h3>
-                                        : 'No se encontró al propietario'
-                                }
+                        <div className="project-hero-banner">
+                            <div>
+                                <span className="badge-label">Proyecto</span>
+                                <h1 className="project-name">
+                                    {project.icon || "📁"} {project.name}
+                                </h1>
+                                <p className="project-description">{project.description}</p>
                             </div>
-                            <div className="project-members">
-                                <h3 className="h3-miembros">Miembros</h3>
+                            <button
+                                type="button"
+                                className="btn-primary"
+                                onClick={() => setShowEpicForm(!showEpicForm)}
+                            >
+                                {showEpicForm ? "Cancelar" : "+ Nueva Épica"}
+                            </button>
+                        </div>
+
+                        <div className="project-meta-grid">
+                            <div className="meta-box">
+                                <span className="meta-title">Propietario</span>
+                                {loadingOwner ? (
+                                    <p>Cargando propietario...</p>
+                                ) : owner && owner.length > 0 && owner[0]?.name ? (
+                                    <strong className="project-owner-name">
+                                        {owner[0].name.first} {owner[0].name.last}
+                                    </strong>
+                                ) : (
+                                    <strong className="project-owner-name">Equipo General</strong>
+                                )}
+                            </div>
+                            <div className="meta-box">
+                                <span className="meta-title">Miembros del Proyecto</span>
                                 {loadingMembers ? (
                                     <p>Cargando miembros...</p>
                                 ) : members && members.length > 0 ? (
-                                    <ul className="member-list">
-                                        {members.map(member => (
-                                            <li key={member._id} className="member-item">
+                                    <div className="member-chips">
+                                        {members.map((member) => (
+                                            <span key={member._id} className="member-chip">
                                                 {member?.name?.first} {member?.name?.last}
-                                            </li>
+                                            </span>
                                         ))}
-                                    </ul>
+                                    </div>
                                 ) : (
-                                    <p>No hay miembros en este proyecto</p>
+                                    <span className="meta-muted">Abierto a todos los colaboradores</span>
                                 )}
                             </div>
                         </div>
+
+                        {showEpicForm && (
+                            <form className="creation-card-form" onSubmit={handleCreateEpic}>
+                                <h3>Agregar Nueva Épica al Proyecto</h3>
+                                <div className="form-row-grid">
+                                    <div className="form-field">
+                                        <label>Ícono</label>
+                                        <select value={epicIcon} onChange={(e) => setEpicIcon(e.target.value)}>
+                                            <option value="📌">📌 General</option>
+                                            <option value="⚡">⚡ Funcionalidad</option>
+                                            <option value="📊">📊 Reportes</option>
+                                            <option value="🔒">🔒 Seguridad</option>
+                                            <option value="🎨">🎨 Interfaz</option>
+                                        </select>
+                                    </div>
+                                    <div className="form-field">
+                                        <label>Nombre de la Épica</label>
+                                        <input
+                                            type="text"
+                                            placeholder="Ej. Módulo de Facturación"
+                                            value={epicName}
+                                            onChange={(e) => setEpicName(e.target.value)}
+                                            required
+                                        />
+                                    </div>
+                                </div>
+                                <div className="form-field">
+                                    <label>Descripción</label>
+                                    <input
+                                        type="text"
+                                        placeholder="Alcance y objetivos de la épica..."
+                                        value={epicDesc}
+                                        onChange={(e) => setEpicDesc(e.target.value)}
+                                        required
+                                    />
+                                </div>
+                                <div className="form-actions-row">
+                                    <button type="submit" className="btn-primary" disabled={submitting}>
+                                        {submitting ? "Guardando..." : "Guardar Épica"}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn-outline"
+                                        onClick={() => setShowEpicForm(false)}
+                                    >
+                                        Cancelar
+                                    </button>
+                                </div>
+                            </form>
+                        )}
+
                         <div className="project-epics">
-                            <h3 className="h3-epicas">Epicas</h3>
+                            <h3 className="h3-epicas">Épicas del Proyecto ({epics?.length || 0})</h3>
                             {loadingEpics ? (
-                                <p>Cargando epicas...</p>
+                                <p>Cargando épicas...</p>
                             ) : epics && epics.length > 0 ? (
-                                <ul>
-                                    {epics.map(epic => <EpicCard key={epic._id} epic={epic} />)}
-                                </ul>
+                                <div className="epics-grid">
+                                    {epics.map((epic) => (
+                                        <EpicCard key={epic._id} epic={epic} />
+                                    ))}
+                                </div>
                             ) : (
-                                <p>Este proyecto no tiene epicas</p>
+                                <div className="empty-state-card">
+                                    <p>Este proyecto aún no tiene épicas.</p>
+                                    <button
+                                        type="button"
+                                        className="btn-primary"
+                                        onClick={() => setShowEpicForm(true)}
+                                    >
+                                        + Crear Primera Épica
+                                    </button>
+                                </div>
                             )}
                         </div>
                     </>

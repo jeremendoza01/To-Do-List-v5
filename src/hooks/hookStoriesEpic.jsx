@@ -1,56 +1,45 @@
-import { useEffect, useState } from "react"
-import { API_URL } from "../api"
+import { useCallback, useEffect, useState } from "react";
+import { supabase } from "../utils/supabase";
 
 export const useFetchStoriesEpic = (epicId) => {
-
     const [state, setState] = useState({
         data: [],
-        loading: true
-    })
+        loading: true,
+    });
 
-    const getStoriesEpic = async (epicId) => {
-        const url = `${API_URL}/epics/${epicId}/stories`
-        const resp = await fetch(url, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-                auth: localStorage.getItem('authToken'),
-            }
-        })
-
-        if (!resp.ok) {
-            throw new Error(`Error: ${resp.status}`);
-        }
-
-        const { data } = await resp.json();
-        return data || [];
-    }
-
-
-    useEffect(() => {
+    const fetchStories = useCallback(async () => {
         if (!epicId) {
-            console.error("No epicId provided!");
-            setState({
-                data: [],
-                loading: false
-            });
-            return; // Termina early si no se proporciona epicId
+            setState({ data: [], loading: false });
+            return;
         }
-        getStoriesEpic(epicId)
-            .then(stories => {
-                setState({
-                    data: stories,
-                    loading: false
-                });
-            })
-            .catch((err) => {
-                console.error("Error fetching stories:", err);
-                setState({
-                    data: [],
-                    loading: false
-                });
-            });
+
+        setState((prev) => ({ ...prev, loading: true }));
+        try {
+            const { data, error } = await supabase
+                .from("stories")
+                .select("*")
+                .eq("epic_id", epicId)
+                .order("created", { ascending: true });
+
+            if (error) throw error;
+
+            const normalized = (data || []).map((story) => ({
+                ...story,
+                _id: story.id,
+                epic: story.epic_id,
+                assignedTo: story.assigned_to || [],
+            }));
+
+            setState({ data: normalized, loading: false });
+        } catch (err) {
+            console.error("Error fetching stories:", err);
+            setState({ data: [], loading: false });
+        }
     }, [epicId]);
 
-    return state;
-}
+    useEffect(() => {
+        fetchStories();
+    }, [fetchStories]);
+
+    return { ...state, refetch: fetchStories };
+};

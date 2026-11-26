@@ -1,5 +1,6 @@
 import './stylesLogin.css';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from "../../auth/AuthProvider";
 import NavbarLogin from "../NavbarLogin/NavbarLogin"
 const Login = () => {
@@ -27,13 +28,13 @@ const Login = () => {
                     <h1 className='h1-inicio'>Iniciar Sesion</h1>
                     {error && <p className='error'>{error}</p>}
                     <div className='div-usuario'>
-                        <label >Usuario</label>
+                        <label >Usuario o Email</label>
                         <input
                             className='input'
                             type="text"
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
-
+                            required
                         />
 
                         <label >Contraseña</label>
@@ -42,13 +43,20 @@ const Login = () => {
                             type="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-
+                            required
                         />
                     </div>
 
                     <button className='button-submit' type='submit' >
                         Iniciar sesion
                     </button>
+
+                    <p className="auth-switch-text">
+                        ¿No tienes una cuenta?{' '}
+                        <Link to="/register" className="auth-switch-link">
+                            Regístrate aquí
+                        </Link>
+                    </p>
                 </form>
 
             </div>

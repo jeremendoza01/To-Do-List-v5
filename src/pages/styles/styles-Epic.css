@@ -1,127 +1,62 @@
-/* styles-Epic.css */
-
-body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #f1f4f6;
-    margin: 0;
-    padding: 0;
-}
-
 .container-epic {
-    max-width: 1300px;
-    margin: 0 auto;
-    padding: 30px;
-    margin-bottom: 50px;
-    background-color: #ffffff;
-    border-radius: 10px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.h1-epica {
-    font-size: 1.7rem;
-}
-
-.h2-descripcion {
-    font-size: 1.4rem;
+    max-width: 1200px;
+    margin: 28px auto 60px;
+    padding: 0 20px;
 }
 
 .div-epic {
-    color: #17a2b8;
-    /* color: #ffffff; */
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    padding: 25px;
-    border-radius: 8px;
-    margin-bottom: 30px;
     display: flex;
-    flex-direction: column;
+    justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: #ffffff;
+    padding: 28px 32px;
+    border-radius: 14px;
+    box-shadow: 0 8px 20px rgba(23, 162, 184, 0.2);
+    margin-bottom: 24px;
+}
+
+.div-epic .btn-primary {
+    background-color: #ffffff;
+    color: var(--primary-dark);
 }
 
 .div-name-epic {
-    text-align: center;
+    text-align: left;
+}
+
+.h2-descripcion {
+    margin: 0 0 6px;
+    font-size: 1.75rem;
+    color: #ffffff;
+    text-align: left;
 }
 
 .div-name-epic p {
-    font-size: 1.1rem;
-    line-height: 1.6;
-
+    margin: 0;
+    font-size: 1rem;
+    color: rgba(255, 255, 255, 0.92);
+    text-align: left;
 }
 
 .div-stories {
-    margin-top: 40px;
+    margin-top: 28px;
 }
 
 .h3-historias {
     font-size: 1.3rem;
-    color: #17a2b8;
-    border-bottom: 2px solid #17a2b8;
+    color: var(--text-main);
+    border-bottom: 2px solid var(--primary);
     padding-bottom: 10px;
     margin-bottom: 20px;
 }
 
 .link-story {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-    padding: 0;
-    /* margin-bottom: 150px; */
-    list-style: none;
-}
-
-.link-story li {
-    background-color: #ffffff;
-    border: 1px solid #e0e4e8;
-    border-radius: 10px;
-    padding: 20px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-    transition: box-shadow 0.3s ease, transform 0.3s ease;
-}
-
-.link-story li:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-}
-
-
-@media (max-width: 1024px) {
-    .link-story {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-@media (max-width: 768px) {
-    .link-story {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 480px) {
-    .container-epic {
-        padding: 20px;
-    }
-
-    .div-epic {
-        padding: 20px;
-    }
-
-    .h3-historias {
-        font-size: 1.5rem;
-    }
-}
-
-/* styles-Epic.css */
-
-.link-story {
-    display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 20px;
-    /* padding: 0; */
+    padding: 0;
     list-style: none;
-}
-
-
-@media (max-width:1500px) {
-    .container-epic {
-        margin: 0px 30px;
-    }
 }

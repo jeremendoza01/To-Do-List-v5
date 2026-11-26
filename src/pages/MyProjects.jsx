@@ -1,30 +1,147 @@
-// import { useEffect, useState } from "react";
+import { useState } from "react";
 import ProjectCard from "../components/ProyectCard/ProyectCard";
 import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
 import "./styles/styles-MyProjects.css";
-import { useFetchProjects } from '../hooks/hookMyProjects';
+import { useFetchProjects } from "../hooks/hookMyProjects";
+import { useAuth } from "../auth/AuthProvider";
+import { supabase } from "../utils/supabase";
 
 export const MyProjects = () => {
+    const { user } = useAuth();
+    const { data: projects, loading: loadingProjects, refetch } = useFetchProjects();
 
-    const { data: projects, loading: loadingProjects } = useFetchProjects();
+    const [showForm, setShowForm] = useState(false);
+    const [name, setName] = useState("");
+    const [description, setDescription] = useState("");
+    const [icon, setIcon] = useState("🚀");
+    const [submitting, setSubmitting] = useState(false);
 
+    const handleCreateProject = async (e) => {
+        e.preventDefault();
+        if (!name.trim()) return;
+        setSubmitting(true);
+
+        const { data: created, error } = await supabase
+            .from("projects")
+            .insert([
+                {
+                    name: name.trim(),
+                    description: description.trim() || "Sin descripción",
+                    icon: icon || "📁",
+                    owner: user?._id || null,
+                    members: user?._id ? [String(user._id)] : [],
+                },
+            ])
+            .select()
+            .single();
+
+        if (!error && created) {
+            await supabase.from("epics").insert([
+                {
+                    project_id: created.id,
+                    name: "Épica Principal",
+                    description: `Módulo inicial de ${created.name}`,
+                    icon: "📌",
+                },
+            ]);
+            setName("");
+            setDescription("");
+            setShowForm(false);
+            refetch();
+        }
+        setSubmitting(false);
+    };
 
     return (
         <>
             <NavbarLogged />
-            <div className="container-proyects">
-                <h2 className="h2-projects">Mis Proyectos</h2>
-                <div className="div-projects">
-                    {loadingProjects ? (
-                        <p>Cargando proyectos...</p>
-                    ) : projects && projects.length > 0 ? (
-                        projects.map((project) => (
-                            <ProjectCard key={project._id} project={project} />
-                        ))
-                    ) : (
-                        <p>No hay proyectos</p>
-                    )}
+            <div className="page-container">
+                <div className="page-header-card">
+                    <div>
+                        <h1 className="page-title">Mis Proyectos</h1>
+                        <p className="page-subtitle">
+                            Selecciona un proyecto para gestionar sus épicas, historias y tareas.
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        className="btn-primary"
+                        onClick={() => setShowForm(!showForm)}
+                    >
+                        {showForm ? "Cancelar" : "+ Nuevo Proyecto"}
+                    </button>
                 </div>
+
+                {showForm && (
+                    <form className="creation-card-form" onSubmit={handleCreateProject}>
+                        <h3>Crear Nuevo Proyecto</h3>
+                        <div className="form-row-grid">
+                            <div className="form-field">
+                                <label>Ícono</label>
+                                <select value={icon} onChange={(e) => setIcon(e.target.value)}>
+                                    <option value="🚀">🚀 Lanzamiento</option>
+                                    <option value="💻">💻 Desarrollo</option>
+                                    <option value="📊">📊 Negocios</option>
+                                    <option value="🎨">🎨 Diseño</option>
+                                    <option value="📱">📱 App Móvil</option>
+                                </select>
+                            </div>
+                            <div className="form-field">
+                                <label>Nombre del Proyecto</label>
+                                <input
+                                    type="text"
+                                    placeholder="Ej. Sistema de Inventario"
+                                    value={name}
+                                    onChange={(e) => setName(e.target.value)}
+                                    required
+                                />
+                            </div>
+                        </div>
+                        <div className="form-field">
+                            <label>Descripción</label>
+                            <input
+                                type="text"
+                                placeholder="Describe de qué trata este proyecto..."
+                                value={description}
+                                onChange={(e) => setDescription(e.target.value)}
+                                required
+                            />
+                        </div>
+                        <div className="form-actions-row">
+                            <button type="submit" className="btn-primary" disabled={submitting}>
+                                {submitting ? "Guardando..." : "Guardar Proyecto"}
+                            </button>
+                            <button
+                                type="button"
+                                className="btn-outline"
+                                onClick={() => setShowForm(false)}
+                            >
+                                Cancelar
+                            </button>
+                        </div>
+                    </form>
+                )}
+
+                {loadingProjects ? (
+                    <div className="empty-state-card">Cargando proyectos...</div>
+                ) : projects && projects.length > 0 ? (
+                    <div className="projects-grid">
+                        {projects.map((project) => (
+                            <ProjectCard key={project._id} project={project} />
+                        ))}
+                    </div>
+                ) : (
+                    <div className="empty-state-card">
+                        <p>No hay proyectos registrados todavía.</p>
+                        <button
+                            type="button"
+                            className="btn-primary"
+                            onClick={() => setShowForm(true)}
+                        >
+                            Crear mi primer proyecto
+                        </button>
+                    </div>
+                )}
             </div>
         </>
     );

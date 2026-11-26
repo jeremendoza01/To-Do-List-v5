@@ -108,33 +108,21 @@ label {
 /* Estilo del botón de envío */
 .button-submit {
     padding: 12px;
-    /* Espaciado interno */
     margin-top: 15px;
-    /* Espaciado superior */
     border-radius: 8px;
-    /* Bordes redondeados */
     border: none;
-    /* Sin borde */
-    background-color: #4CAF50;
-    /* Color verde atractivo */
+    background-color: #17a2b8;
     color: white;
-    /* Color del texto */
     font-size: 16px;
-    /* Tamaño de fuente */
+    font-weight: 600;
     cursor: pointer;
-    /* Cambia el cursor al pasar */
-    transition: background-color 1s ease, transform 1s;
-    /* Transiciones suaves */
+    transition: background-color 0.25s ease, transform 0.2s;
     width: 100%;
-    /* Ancho completo */
 }
 
 /* Efecto al pasar el mouse sobre el botón */
 .button-submit:hover {
-    background-color: #45a049;
-    /* Color más oscuro al pasar el mouse */
-    /* transform: translateY(-2px); */
-    /* Efecto de elevación al pasar */
+    background-color: #117a8b;
 }
 
 /* Efecto de "clic" al presionar */
@@ -145,18 +133,13 @@ label {
 
 /* Encabezado de la aplicación */
 .App-header {
-    background-color: #343a40;
-    /* Color de fondo del encabezado */
-    padding: 10px 20px;
-    /* Espaciado interno */
+    background-color: #1e293b;
+    padding: 10px 24px;
     color: white;
-    /* Color del texto */
     display: flex;
-    /* Flexbox para disposición */
     justify-content: space-between;
-    /* Espaciado entre elementos */
     align-items: center;
-    /* Centrando verticalmente */
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
 }
 
 /* Contenedor del encabezado */
@@ -175,5 +158,68 @@ label {
     .form {
         padding: 60px 50px;
         margin: 60px 25px;
+    }
+}
+
+.form-register {
+    margin-top: 2.5em;
+    margin-bottom: 2.5em;
+    padding: 40px 60px;
+    max-width: 440px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.form-register .h1-inicio {
+    margin-bottom: 25px;
+}
+
+.form-register .div-usuario {
+    width: 100%;
+}
+
+.form-register .input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.register-row {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+}
+
+.register-field {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex: 1;
+}
+
+.auth-switch-text {
+    margin-top: 20px;
+    font-size: 0.95rem;
+    color: #555;
+    text-align: center;
+}
+
+.auth-switch-link {
+    color: #17a2b8;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-switch-link:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 520px) {
+    .register-row {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .form-register {
+        padding: 30px 25px;
     }
 }

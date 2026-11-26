@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { API_URL } from "../api"
+import { useCallback, useEffect, useState } from "react";
+import { supabase } from "../utils/supabase";
 
 export const useFetchStoryById = (idStory) => {
     const [state, setState] = useState({
@@ -7,49 +7,43 @@ export const useFetchStoryById = (idStory) => {
         loading: true,
     });
 
-    const getStoryById = async (idStory) => {
-        const url = `${API_URL}/stories/${idStory}`
-        const resp = await fetch(url, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-                auth: localStorage.getItem('authToken'),
-            }
-        })
-
-        if (!resp.ok) {
-            throw new Error(`Error: ${resp.status}`);
-        }
-
-        const { data } = await resp.json()
-
-        return data;
-    }
-
-    useEffect(() => {
+    const fetchStory = useCallback(async () => {
         if (!idStory) {
-            setState({
-                data: null,
-                loading: false
-            });
+            setState({ data: null, loading: false });
             return;
         }
 
-        getStoryById(idStory)
-            .then(story =>
-                setState({
-                    data: story,
-                    loading: false
-                })
-            )
-            .catch((err) => {
-                console.log(err)
-                setState({
-                    data: null,
-                    loading: false
-                })
-            })
-    }, [idStory])
+        setState((prev) => ({ ...prev, loading: true }));
+        try {
+            const { data, error } = await supabase
+                .from("stories")
+                .select("*")
+                .eq("id", idStory)
+                .maybeSingle();
 
-    return state;
+            if (error || !data) {
+                setState({ data: null, loading: false });
+                return;
+            }
+
+            setState({
+                data: {
+                    ...data,
+                    _id: data.id,
+                    epic: data.epic_id,
+                    assignedTo: data.assigned_to || [],
+                },
+                loading: false,
+            });
+        } catch (err) {
+            console.error(err);
+            setState({ data: null, loading: false });
+        }
+    }, [idStory]);
+
+    useEffect(() => {
+        fetchStory();
+    }, [fetchStory]);
+
+    return { ...state, refetch: fetchStory };
 };

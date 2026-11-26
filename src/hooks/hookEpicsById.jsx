@@ -1,63 +1,48 @@
-import { useState, useEffect } from "react";
-import { API_URL } from "../api"
+import { useCallback, useEffect, useState } from "react";
+import { supabase } from "../utils/supabase";
 
 export const useFetchEpicsById = (epicId) => {
-
-    const getEpicsById = async (epicId) => {
-        const url = `${API_URL}/epics/${epicId}`
-
-        try {
-            const resp = await fetch(url, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                    auth: localStorage.getItem('authToken'),
-                }
-            });
-
-            if (!resp.ok) {
-                throw new Error(`Error: ${resp.status}`);
-            }
-
-            const { data } = await resp.json();
-            return data;
-
-        } catch (error) {
-            console.error("Error fetching epics:", error);
-            throw error;
-        }
-    }
-
-
     const [state, setState] = useState({
         data: null,
-        loading: true
-    })
+        loading: true,
+    });
 
-    useEffect(() => {
+    const fetchEpic = useCallback(async () => {
         if (!epicId) {
-            setState({
-                data: null,
-                loading: false
-            });
+            setState({ data: null, loading: false });
             return;
         }
 
-        getEpicsById(epicId)
-            .then(epic => {
-                setState({
-                    data: epic,
-                    loading: false
-                })
-            })
-            .catch(() => {
-                setState({
-                    data: null,
-                    loading: false
-                })
-            })
-    }, [epicId])
+        setState((prev) => ({ ...prev, loading: true }));
+        try {
+            const { data, error } = await supabase
+                .from("epics")
+                .select("*")
+                .eq("id", epicId)
+                .maybeSingle();
 
+            if (error || !data) {
+                setState({ data: null, loading: false });
+                return;
+            }
 
-    return state;
-}
+            setState({
+                data: {
+                    ...data,
+                    _id: data.id,
+                    project: data.project_id,
+                },
+                loading: false,
+            });
+        } catch (error) {
+            console.error("Error fetching epic:", error);
+            setState({ data: null, loading: false });
+        }
+    }, [epicId]);
+
+    useEffect(() => {
+        fetchEpic();
+    }, [fetchEpic]);
+
+    return { ...state, refetch: fetchEpic };
+};

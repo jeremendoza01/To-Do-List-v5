@@ -1,44 +1,41 @@
-import { useEffect, useState } from "react";
-import { API_URL } from "../api";
+import { useCallback, useEffect, useState } from "react";
+import { supabase } from "../utils/supabase";
 
 export const useFetchStories = () => {
-    const getStories = async () => {
-        const url = `${API_URL}/stories`;
-
-        const resp = await fetch(url, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-                auth: localStorage.getItem('authToken'),
-            }
-        });
-
-        if (!resp.ok) throw new Error('Error al obtener las historias');
-
-        const { data } = await resp.json();
-        return data || [];  // Asegura que data siempre sea un array
-    };
-
     const [state, setState] = useState({
-        data: [],  // Data comienza como un array vacío
-        loading: true
+        data: [],
+        loading: true,
     });
 
-    useEffect(() => {
-        const fetchStories = async () => {
-            try {
-                const stories = await getStories();
-                setState({ data: stories, loading: false });
-            } catch (err) {
-                console.error('Error en fetchStories:', err);
-                setState({ data: [], loading: false });
-            }
-        };
+    const fetchStories = useCallback(async () => {
+        setState((prev) => ({ ...prev, loading: true }));
+        try {
+            const { data, error } = await supabase
+                .from("stories")
+                .select("*")
+                .order("created", { ascending: false });
 
-        fetchStories();
+            if (error) throw error;
+
+            const normalized = (data || []).map((story) => ({
+                ...story,
+                _id: story.id,
+                epic: story.epic_id,
+                assignedTo: story.assigned_to || [],
+            }));
+
+            setState({ data: normalized, loading: false });
+        } catch (err) {
+            console.error("Error en fetchStories:", err);
+            setState({ data: [], loading: false });
+        }
     }, []);
 
-    return state;
+    useEffect(() => {
+        fetchStories();
+    }, [fetchStories]);
+
+    return { ...state, refetch: fetchStories };
 };
 
 export const hookStories = useFetchStories;

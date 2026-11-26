@@ -1,40 +1,82 @@
-/* Estilos para el contenedor del enlace */
 .link {
     text-decoration: none;
     color: inherit;
+    display: block;
 }
 
-/* Estilos para el contenedor de la tarjeta */
 .story-card {
-    background-color: #f5f5f5;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    padding: 35px 20px;
-    min-height: 140px;
-    margin: 20px 0;
-    transition: box-shadow 0.3s ease, transform 0.2s ease;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    background-color: #ffffff;
+    border: 1px solid var(--border-color);
+    border-left: 5px solid var(--primary);
+    border-radius: 12px;
+    padding: 20px 22px;
+    min-height: 175px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
     cursor: pointer;
 }
 
-/* Efecto hover para dar retroalimentación al usuario */
 .story-card:hover {
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.1);
     transform: translateY(-4px);
+    border-color: var(--primary);
 }
 
-/* Estilo para el nombre de la historia */
+.story-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.story-icon {
+    font-size: 1.4rem;
+}
+
+.story-status-pill {
+    font-size: 0.76rem;
+    font-weight: 700;
+    background-color: var(--primary-light);
+    color: var(--primary-dark);
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+
 .name {
-    font-size: 1.2rem;
-    font-weight: bold;
-    color: #333;
-    margin-bottom: 8px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 0 0 8px;
+    text-align: left;
 }
 
-/* Estilo para la descripción de la historia */
 .description {
-    font-size: 0.95rem;
-    color: #666;
-    line-height: 1.4;
-    margin: 0;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+    margin: 0 0 16px;
+    text-align: left;
+}
+
+.story-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #f1f5f9;
+    padding-top: 10px;
+}
+
+.story-points {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.story-cta {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--primary);
 }

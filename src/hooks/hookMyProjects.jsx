@@ -1,46 +1,47 @@
-import { useEffect, useState } from "react"
-import { API_URL } from "../api";
+import { useCallback, useEffect, useState } from "react";
+import { supabase } from "../utils/supabase";
 
 export const useFetchProjects = () => {
     const [state, setState] = useState({
         data: [],
         loading: true,
-        error: null, // Agregado para manejar errores
+        error: null,
     });
 
-    useEffect(() => {
-        const getProjects = async () => {
-            try {
-                const url = `${API_URL}/projects`;
-                const resp = await fetch(url, {
-                    method: 'GET',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        auth: localStorage.getItem('authToken'),
-                    },
-                });
+    const getProjects = useCallback(async () => {
+        setState((prev) => ({ ...prev, loading: true, error: null }));
+        try {
+            const { data, error } = await supabase
+                .from("projects")
+                .select("*")
+                .order("created_at", { ascending: false });
 
-                if (!resp.ok) {
-                    throw new Error(`Error: ${resp.status} - ${resp.statusText}`);
-                }
-                const { data } = await resp.json();
-                setState({
-                    data,
-                    loading: false,
-                    error: null,
-                });
-            } catch (error) {
-                console.error('Error fetching projects:', error.message);
-                setState({
-                    data: [],
-                    loading: false,
-                    error: error.message, // Guardar el error para mostrarlo
-                });
-            }
-        };
+            if (error) throw error;
 
-        getProjects();
+            const normalized = (data || []).map((proj) => ({
+                ...proj,
+                _id: proj.id,
+                members: proj.members || [],
+            }));
+
+            setState({
+                data: normalized,
+                loading: false,
+                error: null,
+            });
+        } catch (error) {
+            console.error("Error fetching projects:", error.message);
+            setState({
+                data: [],
+                loading: false,
+                error: error.message,
+            });
+        }
     }, []);
 
-    return state;
+    useEffect(() => {
+        getProjects();
+    }, [getProjects]);
+
+    return { ...state, refetch: getProjects };
 };
