@@ -1,53 +1,148 @@
-import { useState } from 'react';
-import { Link } from "react-router-dom"
-import { HiMenu } from "react-icons/hi";
-import { HiOutlineX } from "react-icons/hi";
-
-import "./styles.css"
+import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { HiMenu, HiOutlineX } from "react-icons/hi";
+import { useAuth } from "../../auth/AuthProvider";
+import "./styles.css";
 
 function Navbar() {
-
-    const [isSidebarOpen, setisSidebarOpen] = useState(false)
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const { isAuthenticated } = useAuth();
+    const location = useLocation();
 
     const toggleSidebar = () => {
-        setisSidebarOpen(!isSidebarOpen)
-    }
+        setIsSidebarOpen((prev) => !prev);
+    };
+
+    const closeSidebar = () => {
+        setIsSidebarOpen(false);
+    };
 
     return (
         <>
-            <header className="App-header">
-                <div className="div-header">
-                    <HiMenu className='icon-navbar' onClick={toggleSidebar} />
-                    <h1 className='logo-navbar'>TASK TRACKER</h1>
-                    <div className='nav-auth-buttons'>
-                        <Link to={"/login"} className='text-login'>Login</Link>
-                        <Link to={"/register"} className='text-register'>Registrarse</Link>
+            <header className="top-navbar">
+                <div className="top-navbar-inner">
+                    <div className="top-navbar-left">
+                        <button
+                            type="button"
+                            className="navbar-icon-btn mobile-only-btn"
+                            onClick={toggleSidebar}
+                            aria-label="Abrir menú"
+                        >
+                            <HiMenu />
+                        </button>
+                        <Link to="/" className="navbar-brand">
+                            <span className="brand-dot" />
+                            TASK TRACKER
+                        </Link>
+                    </div>
+
+                    <div className="nav-auth-buttons">
+                        {isAuthenticated ? (
+                            <Link to="/home" className="text-login">
+                                Ir a mi Panel →
+                            </Link>
+                        ) : (
+                            <>
+                                <Link to="/login" className="text-register">
+                                    Iniciar Sesión
+                                </Link>
+                                <Link to="/register" className="text-login">
+                                    Crear Cuenta
+                                </Link>
+                            </>
+                        )}
                     </div>
                 </div>
             </header>
-            <div className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
-                <div className='div-logo-sidebar'>
-                    <h1 className="logo-navbar">TASK TRACKER</h1>
-                    <HiOutlineX className='close-btn' onClick={toggleSidebar} />
+
+            {isSidebarOpen && (
+                <div className="sidebar-backdrop" onClick={closeSidebar} />
+            )}
+
+            <aside className={`sidebar-drawer ${isSidebarOpen ? "open" : ""}`}>
+                <div className="sidebar-header">
+                    <span className="navbar-brand">
+                        <span className="brand-dot" />
+                        TASK TRACKER
+                    </span>
+                    <button
+                        type="button"
+                        className="navbar-icon-btn"
+                        onClick={closeSidebar}
+                        aria-label="Cerrar menú"
+                    >
+                        <HiOutlineX />
+                    </button>
                 </div>
-                <nav className='nav-sidebar'>
-                    <div>
-                        <ul className='lista-navbar'>
-                            <Link to={"/home"} className='text-lista' >Home</Link>
-                            <Link to={"/my-projects"} className='text-lista' >My Projects</Link>
-                            <Link to={"/my-stories"} className='text-lista'>My Stories</Link>
-                        </ul>
-                    </div>
 
-                    <div className='div-user'>
-                        <ul >
-                            <Link to={"/settings"} className='text-settings' >Settings</Link>
-                        </ul>
-                    </div>
+                <nav className="sidebar-nav">
+                    <ul className="sidebar-menu-list">
+                        <li>
+                            <Link
+                                to="/"
+                                onClick={closeSidebar}
+                                className={`sidebar-link ${location.pathname === "/" ? "active" : ""}`}
+                            >
+                                🏠 Inicio
+                            </Link>
+                        </li>
+                        {isAuthenticated ? (
+                            <>
+                                <li>
+                                    <Link
+                                        to="/home"
+                                        onClick={closeSidebar}
+                                        className="sidebar-link"
+                                    >
+                                        📊 Mi Panel
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link
+                                        to="/my-projects"
+                                        onClick={closeSidebar}
+                                        className="sidebar-link"
+                                    >
+                                        📂 Mis Proyectos
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link
+                                        to="/my-stories"
+                                        onClick={closeSidebar}
+                                        className="sidebar-link"
+                                    >
+                                        📝 Mis Historias
+                                    </Link>
+                                </li>
+                            </>
+                        ) : (
+                            <>
+                                <li>
+                                    <Link
+                                        to="/login"
+                                        onClick={closeSidebar}
+                                        className="sidebar-link"
+                                    >
+                                        🔑 Iniciar Sesión
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link
+                                        to="/register"
+                                        onClick={closeSidebar}
+                                        className="sidebar-link"
+                                    >
+                                        ✨ Crear Cuenta
+                                    </Link>
+                                </li>
+                            </>
+                        )}
+                    </ul>
                 </nav>
-            </div >
+            </aside>
         </>
-
     );
 }
-export default Navbar
+
+export default Navbar;

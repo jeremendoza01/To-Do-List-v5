@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { useMemo, useState } from "react";
 import "../pages/styles/styles-ProjectDetails.css";
 import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
@@ -50,6 +50,13 @@ const ProjectDetails = () => {
         <>
             <NavbarLogged />
             <div className="container-project">
+                <nav className="breadcrumb-nav">
+                    <Link to="/home">Panel</Link>
+                    <span>/</span>
+                    <Link to="/my-projects">Mis Proyectos</Link>
+                    <span>/</span>
+                    <span className="current">{project?.name || "Detalle"}</span>
+                </nav>
                 {loading && <div className="empty-state-card">Cargando detalles del proyecto...</div>}
                 {project && (
                     <>

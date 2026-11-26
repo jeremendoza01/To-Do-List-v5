@@ -1,186 +1,112 @@
-@import url('https://fonts.googleapis.com/css2?family=Domine:wght@400..700&family=Noto+Sans:ital,wght@0,100..900;1,100..900&family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
-
 .div-login {
     display: flex;
     justify-content: center;
-    /* Centrar el formulario */
     align-items: center;
-    /* Alineación vertical centrada */
     flex-direction: column;
-    font-family: "Noto Sans", sans-serif;
-    /* Apilar elementos verticalmente */
+    padding: 40px 20px;
+    min-height: calc(100vh - 64px);
 }
-
-/* El resto de tu CSS permanece igual */
 
 .form {
     display: flex;
-    margin-top: 5em;
     flex-direction: column;
-    /* width: 400px; */
-    /* Ancho del formulario */
-    padding: 60px 80px;
-    /* Espaciado interno generoso */
-    border-radius: 15px;
-    /* Bordes redondeados */
+    width: 100%;
+    max-width: 440px;
+    padding: 38px 40px;
+    border-radius: 16px;
     background-color: #ffffff;
-    /* Fondo blanco */
-    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
-    /* Sombra suave */
-    transition: box-shadow 0.3s ease;
-    /* Transición suave para la sombra */
+    border: 1px solid var(--border-color);
+    border-top: 5px solid var(--primary);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
 }
 
-/* Efecto de elevación al pasar el mouse */
-.form:hover {
-    box-shadow: 0 25px 45px rgba(0, 0, 0, 0.15);
-    /* Efecto de sombra al pasar el mouse */
+.form-register {
+    max-width: 480px;
+}
+
+.h1-inicio {
+    font-size: 1.65rem;
+    color: var(--text-main);
+    text-align: center;
+    margin: 0 0 8px;
+}
+
+.auth-subtitle {
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    text-align: center;
+    margin: 0 0 24px;
 }
 
 .div-usuario {
     display: flex;
     flex-direction: column;
-    align-items: start;
+    align-items: flex-start;
+    width: 100%;
 }
 
-/* Estilo del título */
-.h1-inicio {
-    font-size: 1.5em;
-    /* Tamaño de fuente del título */
-    color: #333;
-    /* Color oscuro para el título */
-    text-align: center;
-    /* Centrando el título */
-    margin-bottom: 50px;
-    /* Espaciado inferior */
+.div-usuario label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--text-main);
+    text-align: left;
 }
 
-/* Estilo de las etiquetas */
-label {
-    font-size: 1em;
-    margin-bottom: 5px;
-    /* font-weight: bold; */
-    color: #555;
-    /* Color más suave para las etiquetas */
-    text-align: center;
-    /* Centrando las etiquetas */
-}
-
-/* Estilo de los campos de entrada */
 .input {
-    padding: 12px;
-    /* Espaciado interno */
-    /* width: 100%; */
-    /* Ancho completo */
-    margin: 10px 0;
+    padding: 11px 14px;
+    width: 100%;
+    margin: 0 0 16px;
     border-radius: 8px;
-    /* Bordes redondeados */
-    border: 1px solid #ddd;
-    /* Borde suave */
-    font-size: 1rem;
-    /* Tamaño de fuente adecuado */
-    transition: border-color 0.3s ease, box-shadow 0.3s ease;
-    /* Transiciones para el borde y la sombra */
+    border: 1px solid var(--border-color);
+    background-color: #f8fafc;
+    color: var(--text-main);
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* Efecto de enfoque */
 .input:focus {
-    border-color: #007bff;
-    /* Color del borde al enfocar */
-    box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
-    /* Sombra al enfocar */
+    border-color: var(--primary);
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(23, 162, 184, 0.16);
     outline: none;
-    /* Sin contorno */
 }
 
-/* Estilo del mensaje de error */
 .error {
-    color: red;
-    /* Color rojo */
-    margin-bottom: 15px;
-    /* Espacio inferior */
-    font-size: 1.1em;
-    /* Tamaño de fuente adecuado */
+    background-color: var(--danger-light);
+    color: var(--danger);
+    border: 1px solid #fca5a5;
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin: 0 0 18px;
+    font-size: 0.9rem;
+    font-weight: 600;
     text-align: center;
-    /* Centrando el mensaje de error */
 }
 
-/* Estilo del botón de envío */
 .button-submit {
     padding: 12px;
-    margin-top: 15px;
+    margin-top: 8px;
     border-radius: 8px;
     border: none;
-    background-color: #17a2b8;
+    background-color: var(--primary);
     color: white;
-    font-size: 16px;
-    font-weight: 600;
+    font-size: 1rem;
+    font-weight: 700;
     cursor: pointer;
-    transition: background-color 0.25s ease, transform 0.2s;
+    transition: background-color 0.2s ease, transform 0.15s ease;
     width: 100%;
 }
 
-/* Efecto al pasar el mouse sobre el botón */
 .button-submit:hover {
-    background-color: #117a8b;
+    background-color: var(--primary-dark);
+    transform: translateY(-1px);
 }
 
-/* Efecto de "clic" al presionar */
-.button-submit:active {
-    transform: scale(0.95);
-    /* Efecto de "clic" al presionar */
-}
-
-/* Encabezado de la aplicación */
-.App-header {
-    background-color: #1e293b;
-    padding: 10px 24px;
-    color: white;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
-}
-
-/* Contenedor del encabezado */
-.div-header {
-    display: flex;
-    /* Flexbox para disposición */
-    justify-content: space-between;
-    /* Espaciado entre elementos */
-    align-items: center;
-    /* Centrando verticalmente */
-    width: 100%;
-    /* Ancho completo */
-}
-
-@media (max-width:460px) {
-    .form {
-        padding: 60px 50px;
-        margin: 60px 25px;
-    }
-}
-
-.form-register {
-    margin-top: 2.5em;
-    margin-bottom: 2.5em;
-    padding: 40px 60px;
-    max-width: 440px;
-    width: 100%;
-    box-sizing: border-box;
-}
-
-.form-register .h1-inicio {
-    margin-bottom: 25px;
-}
-
-.form-register .div-usuario {
-    width: 100%;
-}
-
-.form-register .input {
-    width: 100%;
-    box-sizing: border-box;
+.button-submit:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
 }
 
 .register-row {
@@ -197,15 +123,15 @@ label {
 }
 
 .auth-switch-text {
-    margin-top: 20px;
-    font-size: 0.95rem;
-    color: #555;
+    margin: 20px 0 0;
+    font-size: 0.92rem;
+    color: var(--text-muted);
     text-align: center;
 }
 
 .auth-switch-link {
-    color: #17a2b8;
-    font-weight: 600;
+    color: var(--primary);
+    font-weight: 700;
     text-decoration: none;
 }
 
@@ -219,7 +145,7 @@ label {
         gap: 0;
     }
 
-    .form-register {
-        padding: 30px 25px;
+    .form {
+        padding: 28px 22px;
     }
 }

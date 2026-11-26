@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { StoryCard } from "../components/StoryCard/StoryCard";
 import "./styles/styles-Epic.css";
 import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
@@ -56,6 +56,19 @@ export const Epic = () => {
         <>
             <NavbarLogged />
             <div className="container-epic">
+                <nav className="breadcrumb-nav">
+                    <Link to="/home">Panel</Link>
+                    <span>/</span>
+                    <Link to="/my-projects">Mis Proyectos</Link>
+                    {projectId && (
+                        <>
+                            <span>/</span>
+                            <Link to={`/my-projects/${projectId}`}>Proyecto</Link>
+                        </>
+                    )}
+                    <span>/</span>
+                    <span className="current">{epic?.name || "Épica"}</span>
+                </nav>
                 <div className="div-epic">
                     <div>
                         <span className="badge-label">Épica</span>

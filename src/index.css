@@ -213,3 +213,29 @@ body {
     font-size: 0.85rem;
     font-weight: 600;
 }
+
+/* Breadcrumbs de navegación */
+.breadcrumb-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.breadcrumb-nav a {
+    color: var(--primary-dark);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.breadcrumb-nav a:hover {
+    text-decoration: underline;
+}
+
+.breadcrumb-nav .current {
+    color: var(--text-main);
+    font-weight: 600;
+}

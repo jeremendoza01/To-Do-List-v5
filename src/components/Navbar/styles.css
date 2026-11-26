@@ -1,193 +1,280 @@
-/* General styles */
-@import url('https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
-
-body {
-    margin: 0;
-}
-
-.App-header {
-    display: flex;
-    font-family: "Poppins", sans-serif;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0 24px;
+/* Estilos unificados de barra de navegación superior y menú lateral */
+.top-navbar {
     background-color: #1e293b;
-    color: white;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+    color: #ffffff;
+    height: 64px;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.16);
+    font-family: "Poppins", "Noto Sans", sans-serif;
 }
 
-.div-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+.top-navbar-inner {
     width: 100%;
     max-width: 1200px;
     margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
 }
 
-.logo-navbar {
-    font-size: 1.2rem;
-    font-family: "Poppins", sans-serif;
-    margin: 10px 15px;
+.top-navbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
-.text-login {
-    font-size: 1rem;
-    color: white;
-    /* Color del texto */
-    text-decoration: none;
-    /* Sin subrayado */
-    padding: 0.5rem 1rem;
-    /* Espaciado interno */
-    background-color: rgb(23, 162, 184);
-    /* Color de fondo atractivo */
-    border: none;
-    /* Sin borde */
-    border-radius: 5px;
-    /* Bordes redondeados */
+.navbar-icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background-color: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
     cursor: pointer;
-    /* Cambia el cursor a puntero */
-    transition: background-color 0.3s ease, transform 0.2s;
-    /* Transiciones para fondo y transformación */
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-    /* Sombra suave */
+    transition: all 0.2s ease;
+    text-decoration: none;
+    padding: 0;
 }
 
-.text-login:hover {
-    background-color: rgb(23, 162, 184);
-    /* Color de fondo al pasar el mouse */
-    transform: translateY(-1.5px);
-    /* Efecto de elevación en hover */
+.navbar-icon-btn:hover {
+    background-color: #17a2b8;
+    border-color: #17a2b8;
+    color: #ffffff;
+    transform: translateY(-1px);
 }
 
-.text-login:active {
-    transform: scale(0.95);
-    /* Efecto de "clic" al presionar */
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-    /* Reducción de sombra al hacer clic */
+.navbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: #ffffff;
+    text-decoration: none;
+    margin-left: 4px;
 }
 
+.brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: #17a2b8;
+    box-shadow: 0 0 8px #17a2b8;
+    display: inline-block;
+}
+
+/* Botones de autenticación (Navbar pública) */
 .nav-auth-buttons {
     display: flex;
     align-items: center;
     gap: 10px;
 }
 
-.text-register {
-    font-size: 1rem;
-    color: rgb(23, 162, 184);
+.text-login {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #ffffff;
     text-decoration: none;
-    padding: 0.45rem 1rem;
-    background-color: transparent;
-    border: 1.5px solid rgb(23, 162, 184);
-    border-radius: 5px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-.text-register:hover {
-    background-color: rgb(23, 162, 184);
-    color: white;
-    transform: translateY(-1.5px);
-}
-
-/* Sidebar styles */
-.sidebar {
-    position: fixed;
-    top: 0;
-    left: -250px;
-
-    font-family: "Poppins", sans-serif;
-    font-weight: 700;
-    width: 250px;
-    height: 100vh;
-    background-color: #333;
-    transition: left 0.3s ease;
-    z-index: 1000;
-}
-
-.sidebar.open {
-    left: 0;
-}
-
-.div-logo-sidebar {
-    padding: 0.3rem;
-    /* background-color: #444; */
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.close-btn {
-    font-size: 1.8rem;
-    margin-right: 10px;
-    color: white;
-    cursor: pointer;
+    padding: 8px 16px;
+    background-color: #17a2b8;
+    border-radius: 8px;
     transition: all 0.2s ease;
 }
 
-.close-btn:hover {
-    color: rgb(23, 162, 184);
+.text-login:hover {
+    background-color: #117a8b;
+    transform: translateY(-1px);
 }
 
-.nav-sidebar {
-    padding: 1rem;
+.text-register {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #e2e8f0;
+    text-decoration: none;
+    padding: 7px 15px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.text-register:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+}
+
+/* Enlaces centrales en escritorio */
+.desktop-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.desktop-nav-link {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.desktop-nav-link:hover {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.desktop-nav-link.active {
+    color: #ffffff;
+    background-color: #17a2b8;
+}
+
+/* Píldora de usuario a la derecha */
+.top-navbar-right {
+    display: flex;
+    align-items: center;
+}
+
+.navbar-user-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 12px 5px 6px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.navbar-user-pill:hover,
+.navbar-user-pill.active {
+    background-color: rgba(23, 162, 184, 0.25);
+    border-color: #17a2b8;
+}
+
+.navbar-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: #17a2b8;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+/* Backdrop y Sidebar Drawer */
+.sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(2px);
+    z-index: 998;
+}
+
+.sidebar-drawer {
+    position: fixed;
+    top: 0;
+    left: -290px;
+    width: 280px;
+    height: 100vh;
+    background-color: #0f172a;
+    color: #ffffff;
+    z-index: 1000;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    /* justify-content: space-between; */
+    transition: left 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 6px 0 24px rgba(0, 0, 0, 0.3);
+    font-family: "Poppins", "Noto Sans", sans-serif;
 }
 
-.lista-navbar {
+.sidebar-drawer.open {
+    left: 0;
+}
+
+.sidebar-header {
+    height: 64px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-nav {
+    flex: 1;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.sidebar-menu-list {
     list-style: none;
     padding: 0;
     margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
-.text-lista {
-    text-align: center;
-    display: block;
-    padding: 0.8rem 3.5em;
-    margin-bottom: 5px;
-    color: white;
-    text-decoration: none;
-    transition: background-color 0.3s ease;
-}
-
-.text-lista:hover {
-    background-color: #575757;
-    border-radius: 5px;
-}
-
-/* User section */
-.div-user {
-    position: absolute;
-    bottom: 20px;
-    width: 100%;
-    /* padding: 0.5rem 1rem; */
-}
-
-ul {
-    text-align: center;
-}
-
-.text-settings {
-    color: white;
-    text-decoration: none;
-    font-size: 1.1rem;
+.sidebar-link {
+    display: flex;
     align-items: center;
-    text-align: center;
-    font-weight: 700;
-    transition: color 0.3s ease;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.96rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    text-align: left;
 }
 
-.text-settings:hover {
-    color: rgb(23, 162, 184);
+.sidebar-link:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
 }
 
-/* Navbar Icon */
-.icon-navbar {
-    font-size: 1.6rem;
-    color: white;
-    cursor: pointer;
+.sidebar-link.active {
+    background-color: #17a2b8;
+    color: #ffffff;
+}
+
+.sidebar-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding-top: 16px;
+}
+
+@media (max-width: 780px) {
+    .desktop-nav-links {
+        display: none;
+    }
+
+    .navbar-username {
+        display: none;
+    }
+
+    .navbar-user-pill {
+        padding: 4px;
+    }
 }

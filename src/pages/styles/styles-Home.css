@@ -1,138 +1,175 @@
-/* styles/styles-Home.css */
-@import url('https://fonts.googleapis.com/css2?family=Domine:wght@400..700&family=Noto+Sans:ital,wght@0,100..900;1,100..900&family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
-
 .home-container {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    background-color: #f7fafc;
-    /* Color de fondo suave */
+    background-color: var(--bg-main);
 }
 
 .main-content {
     flex: 1;
-    padding: 2rem;
+    padding: 3rem 1.5rem 4rem;
     display: flex;
     flex-direction: column;
     align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
 }
 
 .hero-section {
     text-align: center;
-    margin-bottom: 2rem;
+    max-width: 760px;
+    margin-bottom: 3.5rem;
+}
+
+.hero-badge {
+    display: inline-block;
+    background-color: var(--primary-light);
+    color: var(--primary-dark);
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 6px 16px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 .hero-title {
-    font-size: 1.8rem;
-    font-family: "Noto Sans", sans-serif;
-    /* Título principal */
-    font-weight: bold;
-    color: #1a202c;
-    /* Color del texto */
+    font-size: 2.5rem;
+    font-family: "Poppins", "Noto Sans", sans-serif;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 0 0 16px;
+    line-height: 1.2;
 }
 
 .hero-subtitle {
-    font-size: 1.2rem;
-    /* Subtítulo */
-    font-family: "Noto Sans", sans-serif;
+    font-size: 1.12rem;
+    color: var(--text-muted);
+    margin: 0 0 28px;
+    line-height: 1.6;
+}
 
-    color: #4a5568;
-    /* Color del texto */
-    margin-top: 0.5rem;
+.hero-cta-group {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.hero-btn-primary {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: #ffffff;
+    text-decoration: none;
+    padding: 13px 28px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 1rem;
+    box-shadow: 0 6px 16px rgba(23, 162, 184, 0.28);
+    transition: all 0.2s ease;
+}
+
+.hero-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(23, 162, 184, 0.36);
+}
+
+.hero-btn-secondary {
+    background-color: #ffffff;
+    color: var(--text-main);
+    text-decoration: none;
+    padding: 13px 26px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 1rem;
+    border: 1px solid var(--border-color);
+    transition: all 0.2s ease;
+}
+
+.hero-btn-secondary:hover {
+    border-color: var(--primary);
+    color: var(--primary-dark);
+    transform: translateY(-2px);
 }
 
 .features-grid {
-    font-family: "Noto Sans", sans-serif;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 1.5rem;
-    /* Espaciado entre tarjetas */
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 22px;
     width: 100%;
-    max-width: 1200px;
-    /* Ancho máximo para la cuadrícula */
 }
 
-.feature-card {
-    background-color: white;
-    /* Color de fondo de la tarjeta */
-    border-radius: 8px;
-    padding: 24px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    /* Sombra de la tarjeta */
-    transition: all 0.3s ease;
-    /* Transiciones suaves */
-    position: relative;
-}
-
-.feature-card:hover {
-    transform: scale(1.05);
-    /* Aumenta el tamaño al pasar el ratón */
-    box-shadow: 0 8px 12px rgba(0, 0, 0, 0.2);
-    /* Sombra al pasar el ratón */
-}
-
-.feature-title {
-    font-size: 1.25rem;
-    /* Tamaño del título de la tarjeta */
-    font-weight: 600;
-    /* Peso del texto */
-    margin-bottom: 12px;
+.landing-feature-card {
+    background-color: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 28px 24px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     text-align: center;
-    color: #1a202c;
-    /* Color del texto */
+    transition: all 0.22s ease;
 }
 
-.feature-description {
-    font-size: 1rem;
-    /* Tamaño de la descripción */
-    color: #4a5568;
-    /* Color del texto */
-    margin-bottom: 16px;
-    text-align: center;
-    line-height: 1.5;
+.landing-feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.1);
+    border-color: var(--primary);
 }
 
-.feature-stats {
-    font-size: 0.875rem;
-    /* Tamaño de las estadísticas */
-    color: #3182ce;
-    /* Color de las estadísticas */
-    text-align: center;
-    font-weight: 500;
+.landing-feature-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.7rem;
+    margin-bottom: 18px;
+}
+
+.landing-feature-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 0 0 10px;
+}
+
+.landing-feature-description {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+    margin: 0 0 18px;
+    flex: 1;
+}
+
+.landing-feature-stats {
+    font-size: 0.85rem;
+    font-weight: 700;
 }
 
 .footer {
-    font-family: "Noto Sans", sans-serif;
-    background-color: #2d3748;
-    /* Color de fondo del pie de página */
-    color: white;
-    /* Color del texto */
-    padding: 1rem 0;
+    background-color: #1e293b;
+    color: #cbd5e1;
+    padding: 1.25rem 1rem;
     text-align: center;
 }
 
 .footer-content {
-    display: flex;
-    justify-content: space-around;
-    flex-wrap: wrap;
-    /* Permite que el contenido del pie de página se ajuste */
     max-width: 1200px;
-    /* Ancho máximo para el contenido */
     margin: 0 auto;
-    /* Centra el contenido */
-}
-
-.footer-title {
-    font-size: 1.25rem;
-    /* Tamaño de los títulos del pie de página */
-    margin-bottom: 0.5rem;
 }
 
 .footer-text {
-    font-size: 0.875rem;
-    /* Tamaño del texto del pie de página */
-    color: #cbd5e0;
-    /* Color del texto */
-    margin: 0.25rem 0;
-    /* Espaciado entre los textos */
+    font-size: 0.88rem;
+    color: #94a3b8;
+    margin: 0;
+}
+
+@media (max-width: 640px) {
+    .hero-title {
+        font-size: 1.85rem;
+    }
 }

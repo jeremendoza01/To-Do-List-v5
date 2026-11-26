@@ -1,17 +1,33 @@
 import { HiOutlineHome } from "react-icons/hi";
-import { Link } from "react-router-dom"
+import { Link } from "react-router-dom";
+import "./styles.css";
 
-import "./styles.css"
 function NavbarLogin() {
     return (
-        <>
-            <header className="App-header">
-                <div className="div-header">
-                    <Link to={"/"}><HiOutlineHome className='icon-home' /></Link>
-                    <h1 className='logo-navbar'>TASK TRACKER</h1>
+        <header className="top-navbar">
+            <div className="top-navbar-inner">
+                <div className="top-navbar-left">
+                    <Link
+                        to="/"
+                        className="navbar-icon-btn"
+                        aria-label="Volver al inicio"
+                        title="Volver al inicio"
+                    >
+                        <HiOutlineHome />
+                    </Link>
+                    <Link to="/" className="navbar-brand">
+                        <span className="brand-dot" />
+                        TASK TRACKER
+                    </Link>
                 </div>
-            </header>
-        </>
+                <div className="nav-auth-buttons">
+                    <Link to="/" className="text-register">
+                        Volver al Inicio
+                    </Link>
+                </div>
+            </div>
+        </header>
     );
 }
+
 export default NavbarLogin;

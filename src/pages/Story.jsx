@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
 import { useFetchStoryById } from "../hooks/hookStoriesById";
 import { useFetchUsersById } from "../hooks/hookUsersById";
@@ -9,7 +9,7 @@ import { supabase } from "../utils/supabase";
 import "./styles/styles-Story.css";
 
 export const Story = () => {
-    const { storyId } = useParams();
+    const { storyId, projectId, epicId } = useParams();
     const { data: story, loading: loadingStory, refetch: refetchStory } = useFetchStoryById(storyId);
     const ownerId = useMemo(() => story?.owner, [story]);
     const assignedToIds = useMemo(() => story?.assignedTo || [], [story]);
@@ -127,6 +127,23 @@ export const Story = () => {
         <>
             <NavbarLogged />
             <div className="container-story">
+                <nav className="breadcrumb-nav">
+                    <Link to="/home">Panel</Link>
+                    <span>/</span>
+                    {projectId && epicId ? (
+                        <>
+                            <Link to="/my-projects">Mis Proyectos</Link>
+                            <span>/</span>
+                            <Link to={`/my-projects/${projectId}`}>Proyecto</Link>
+                            <span>/</span>
+                            <Link to={`/my-projects/${projectId}/${epicId}`}>Épica</Link>
+                        </>
+                    ) : (
+                        <Link to="/my-stories">Mis Historias</Link>
+                    )}
+                    <span>/</span>
+                    <span className="current">{story?.name || "Historia"}</span>
+                </nav>
                 {loadingStory ? (
                     <div className="empty-state-card">Cargando detalles de la historia...</div>
                 ) : story ? (
