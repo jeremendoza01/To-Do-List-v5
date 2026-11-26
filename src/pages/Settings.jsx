@@ -19,9 +19,14 @@ function Settings() {
                 <div className="profile-section">
                     <h2 className="section-title">Perfil del Usuario</h2>
                     <div className="profile-info">
-                        <p><strong>Nombre:</strong> {user.username}</p>
-                        <p><strong>Username:</strong> {user.username}</p>
-                        <p><strong>Email:</strong> {user.email}</p>
+                        <p>
+                            <strong>Nombre:</strong>{" "}
+                            {user?.name?.first
+                                ? `${user.name.first} ${user.name.last || ""}`.trim()
+                                : user?.username || "No disponible"}
+                        </p>
+                        <p><strong>Username:</strong> {user?.username || "No disponible"}</p>
+                        <p><strong>Email:</strong> {user?.email || "No disponible"}</p>
                     </div>
                 </div>
 

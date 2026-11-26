@@ -28,6 +28,14 @@ export const useFetchProjectsById = (projectId) => {
     });
 
     useEffect(() => {
+        if (!projectId) {
+            setState({
+                data: null,
+                loading: false
+            });
+            return;
+        }
+
         getProjectsById(projectId)
             .then(project => {
                 setState({

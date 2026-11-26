@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { API_URL } from "../api";
 
-export const hookStories = () => {
+export const useFetchStories = () => {
     const getStories = async () => {
         const url = `${API_URL}/stories`;
-
 
         const resp = await fetch(url, {
             method: 'GET',
@@ -42,4 +41,5 @@ export const hookStories = () => {
     return state;
 };
 
-export default hookStories;
+export const hookStories = useFetchStories;
+export default useFetchStories;

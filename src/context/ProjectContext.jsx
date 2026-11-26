@@ -1,4 +1,4 @@
-import react, { createContext, useEffect, useState } from "react";
+import { createContext, useEffect, useState } from "react";
 import { mockProjects } from "../mocks/mockProjects";
 import { mockEpics } from "../mocks/mockEpics";
 import { mockStories } from "../mocks/mockStories";
@@ -26,7 +26,7 @@ export const ProjectProvider = ({ children }) => {
                     setLoading(false);
                 }, 2000);
             } catch (error) {
-                console.log("Error al obtener los proyectos");
+                console.error("Error al obtener los proyectos:", error);
                 setLoading(false);
             }
         };

@@ -1,11 +1,15 @@
-// import React from "react";
 import { Link } from "react-router-dom";
 import "./styles-StoryCard.css"
 
 export const StoryCard = ({ story, projectId, epicId }) => {
+    const resolvedEpicId = epicId || story?.epic;
+    const targetPath = projectId && resolvedEpicId
+        ? `/my-projects/${projectId}/${resolvedEpicId}/${story._id}`
+        : `/my-stories/${story._id}`;
+
     return (
         <Link
-            to={`/my-projects/${projectId}/${epicId}/${story._id}`}
+            to={targetPath}
             className="link">
             <div className="story-card">
                 <p className="name">{story.name}</p>

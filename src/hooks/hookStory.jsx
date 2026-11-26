@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react"
-
+import { useEffect, useState } from "react";
+import { API_URL } from "../api";
 
 export const useFetchStoryById = (idStory) => {
     const [state, setState] = useState({
@@ -17,12 +17,24 @@ export const useFetchStoryById = (idStory) => {
             }
         })
 
+        if (!resp.ok) {
+            throw new Error(`Error: ${resp.status}`);
+        }
+
         const { data } = await resp.json()
 
         return data;
     }
 
     useEffect(() => {
+        if (!idStory) {
+            setState({
+                data: null,
+                loading: false
+            });
+            return;
+        }
+
         getStoryById(idStory)
             .then(story =>
                 setState({
@@ -37,7 +49,7 @@ export const useFetchStoryById = (idStory) => {
                     loading: false
                 })
             })
-    }, [])
+    }, [idStory])
 
     return state;
 }

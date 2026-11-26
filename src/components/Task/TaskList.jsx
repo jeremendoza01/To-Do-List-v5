@@ -1,4 +1,3 @@
-import React from "react";
 import "./TaskList.css";
 
 export const TaskList = ({ tasks, onDeleteTask, onEditTask }) => {

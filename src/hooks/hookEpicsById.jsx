@@ -30,11 +30,19 @@ export const useFetchEpicsById = (epicId) => {
 
 
     const [state, setState] = useState({
-        data: [],
+        data: null,
         loading: true
     })
 
     useEffect(() => {
+        if (!epicId) {
+            setState({
+                data: null,
+                loading: false
+            });
+            return;
+        }
+
         getEpicsById(epicId)
             .then(epic => {
                 setState({
@@ -48,7 +56,7 @@ export const useFetchEpicsById = (epicId) => {
                     loading: false
                 })
             })
-    }, [])
+    }, [epicId])
 
 
     return state;

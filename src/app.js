@@ -1,5 +1,5 @@
 // Importamos la dependencia
-const express = require('express');
+import express from 'express';
 
 // Instanciamos nuestra app
 const app = express();

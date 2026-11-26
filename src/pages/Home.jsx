@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import Navbar from "../components/Navbar/Navbar";
 import "./styles/styles-Home.css";
 
@@ -59,7 +59,7 @@ const HomePage = () => {
         return () => window.removeEventListener('scroll', handleScroll);
     }, [animatedCards]);
 
-    const FeatureCard = ({ feature, isSelected, onSelect, isAnimated, index }) => (
+    const FeatureCard = ({ feature, isSelected, onSelect, isAnimated }) => (
         <div
             className="feature-card"
             style={{
@@ -144,7 +144,6 @@ const HomePage = () => {
                             isSelected={selectedFeature === feature.id}
                             onSelect={setSelectedFeature}
                             isAnimated={animatedCards.has(index)}
-                            index={index}
                         />
                     ))}
                 </div>

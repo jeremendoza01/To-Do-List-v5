@@ -1,15 +1,20 @@
 import { useEffect, useState } from "react";
+import { API_URL } from "../api";
 
 export const useFetchUsersById = (usersIds) => {
 
     const getUsersById = async (userId) => {
-        const url = `https://lamansysfaketaskmanagerapi.onrender.com/api/users/${userId}`;
+        const url = `${API_URL}/users/${userId}`;
         const resp = await fetch(url, {
             headers: {
                 'Content-type': 'application/json',
                 auth: localStorage.getItem('authToken'),
             }
         });
+
+        if (!resp.ok) {
+            throw new Error(`Error: ${resp.status}`);
+        }
 
         const { data } = await resp.json();
         return data;
@@ -22,12 +27,12 @@ export const useFetchUsersById = (usersIds) => {
 
     useEffect(() => {
         const fetchMembers = async () => {
-            const idsArray = Array.isArray(usersIds) ? usersIds : [usersIds];
+            const idsArray = (Array.isArray(usersIds) ? usersIds : [usersIds]).filter(Boolean);
 
-            if (idsArray && idsArray.length > 0) {
+            if (idsArray.length > 0) {
                 try {
                     const members = await Promise.all(idsArray.map(userId => getUsersById(userId)));
-                    setState({ data: members, loading: false });
+                    setState({ data: members.filter(Boolean), loading: false });
                 } catch (error) {
                     console.log(error);
                     setState({ data: [], loading: false });

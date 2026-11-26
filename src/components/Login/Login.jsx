@@ -14,7 +14,7 @@ const Login = () => {
         try {
             await login(username, password);
             setError('');
-        } catch (err) {
+        } catch {
             setError('Error al iniciar sesión. Por favor verifica tus credenciales.');
         }
     };

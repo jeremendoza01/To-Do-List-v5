@@ -1,4 +1,3 @@
-import React from 'react';
 import './ResourceCard.css';
 
 const ResourceCard = ({ title, link, description }) => {

@@ -1,25 +1,22 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { API_URL } from "../api";
 
 export const useFetchTasksStory = (storyId) => {
-    const url = `${API_URL}/stories/${storyId}/tasks`;
     const [state, setState] = useState({
         data: [],
         loading: true,
     });
 
-    useEffect(() => {
-        if (storyId) {
-            fetchTasks();
-        } else {
+    const fetchTasks = useCallback(async () => {
+        if (!storyId) {
             console.warn('No storyId provided.');
+            setState({ data: [], loading: false });
+            return;
         }
-    }, [storyId]);
 
-
-    const fetchTasks = async () => {
-        setState({ data: [], loading: true });
+        setState((prev) => ({ ...prev, loading: true }));
         try {
+            const url = `${API_URL}/stories/${storyId}/tasks`;
             const response = await fetch(url, {
                 method: 'GET',
                 headers: {
@@ -40,13 +37,11 @@ export const useFetchTasksStory = (storyId) => {
             console.error("Error fetching tasks:", error);
             setState({ data: [], loading: false });
         }
-    };
+    }, [storyId]);
 
     useEffect(() => {
-        if (storyId) {
-            fetchTasks(); // Llama a fetchTasks solo si storyId está definido
-        }
-    }, [storyId]);
+        fetchTasks();
+    }, [fetchTasks]);
 
     return {
         data: state.data,

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
 import { useFetchStoryById } from "../hooks/hookStoriesById";
@@ -64,7 +64,16 @@ export const Story = () => {
         }
     };
 
+    const handleOpenAddTask = () => {
+        setShowEditTaskForm(false);
+        setSelectedTask(null);
+        setNewTaskName("");
+        setNewTaskDescription("");
+        setShowAddTaskForm(true);
+    };
+
     const handleEditTask = (task) => {
+        setShowAddTaskForm(false);
         setSelectedTask(task);
         setNewTaskName(task.name);
         setNewTaskDescription(task.description);
@@ -170,7 +179,7 @@ export const Story = () => {
                                 ) : assigned && assigned.length > 0 ? (
                                     <ul>
                                         {assigned.map(user => (
-                                            <li key={user._id}>{user.name.first} {user.name.last}</li>
+                                            <li key={user._id}>{user?.name?.first} {user?.name?.last}</li>
                                         ))}
                                     </ul>
                                 ) : (
@@ -186,13 +195,13 @@ export const Story = () => {
                             ) : tasks && tasks.length > 0 ? (
                                 <>
                                     <TaskList tasks={tasks} onEditTask={handleEditTask} onDeleteTask={handleDeleteTask} />
-                                    <button className="button-add-task" onClick={() => setShowAddTaskForm(true)}>Agregar Tarea</button>
+                                    <button className="button-add-task" onClick={handleOpenAddTask}>Agregar Tarea</button>
 
                                 </>
                             ) : (
                                 <>
                                     <p>No hay tareas en esta historia</p>
-                                    <button className="button-add-task" onClick={() => setShowAddTaskForm(true)}>Agregar Tarea</button>
+                                    <button className="button-add-task" onClick={handleOpenAddTask}>Agregar Tarea</button>
                                 </>
                             )}
                         </div>
@@ -218,7 +227,7 @@ export const Story = () => {
                                 />
                                 <div className="div-btn-add-task">
                                     <button type="submit" className="button-submit-task">Guardar</button>
-                                    <button type="button" onClick={() => setShowAddTaskForm(false)} className="button-cancel-task">Cancelar</button>
+                                    <button type="button" onClick={() => { setShowAddTaskForm(false); setNewTaskName(""); setNewTaskDescription(""); }} className="button-cancel-task">Cancelar</button>
                                 </div>
                             </form>
                         )}
@@ -244,7 +253,7 @@ export const Story = () => {
                                 />
                                 <div className="div-btn-edit-task">
                                     <button type="submit" className="button-submit-edit-task">Guardar Cambios</button>
-                                    <button type="button" onClick={() => setShowEditTaskForm(false)} className="button-cancel-edit-task">Cancelar</button>
+                                    <button type="button" onClick={() => { setShowEditTaskForm(false); setSelectedTask(null); setNewTaskName(""); setNewTaskDescription(""); }} className="button-cancel-edit-task">Cancelar</button>
                                 </div>
                             </form>
                         )}

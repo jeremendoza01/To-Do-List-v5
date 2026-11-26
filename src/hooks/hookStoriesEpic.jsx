@@ -18,20 +18,28 @@ export const useFetchStoriesEpic = (epicId) => {
             }
         })
 
+        if (!resp.ok) {
+            throw new Error(`Error: ${resp.status}`);
+        }
+
         const { data } = await resp.json();
-        return data;
+        return data || [];
     }
 
 
     useEffect(() => {
         if (!epicId) {
             console.error("No epicId provided!");
+            setState({
+                data: [],
+                loading: false
+            });
             return; // Termina early si no se proporciona epicId
         }
         getStoriesEpic(epicId)
-            .then(epics => {
+            .then(stories => {
                 setState({
-                    data: epics,
+                    data: stories,
                     loading: false
                 });
             })

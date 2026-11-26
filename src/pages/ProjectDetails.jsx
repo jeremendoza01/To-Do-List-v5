@@ -1,5 +1,5 @@
 import { useParams } from 'react-router-dom';
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import "../pages/styles/styles-ProjectDetails.css";
 import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
 import { useFetchProjectsById } from "../hooks/hookMyProjectsById";
@@ -43,7 +43,7 @@ const ProjectDetails = () => {
                                     <ul className="member-list">
                                         {members.map(member => (
                                             <li key={member._id} className="member-item">
-                                                {member.name.first} {member.name.last}
+                                                {member?.name?.first} {member?.name?.last}
                                             </li>
                                         ))}
                                     </ul>

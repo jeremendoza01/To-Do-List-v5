@@ -17,13 +17,24 @@ export const useFetchStoryById = (idStory) => {
             }
         })
 
+        if (!resp.ok) {
+            throw new Error(`Error: ${resp.status}`);
+        }
+
         const { data } = await resp.json()
 
         return data;
     }
 
-
     useEffect(() => {
+        if (!idStory) {
+            setState({
+                data: null,
+                loading: false
+            });
+            return;
+        }
+
         getStoryById(idStory)
             .then(story =>
                 setState({
@@ -38,7 +49,7 @@ export const useFetchStoryById = (idStory) => {
                     loading: false
                 })
             })
-    }, [])
+    }, [idStory])
 
     return state;
 };

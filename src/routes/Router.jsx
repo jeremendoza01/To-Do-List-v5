@@ -7,26 +7,30 @@ import { LoginPage } from "../pages/Login"
 import { MyStories } from "../pages/MyStories"
 import ProjectDetails from "../pages/ProjectDetails"
 import Settings from "../pages/Settings"
-import { ProtetedRoute } from "../pages/ProtectedRoute"
+import { ProtectedRoute } from "../pages/ProtectedRoute"
 import { Dashboard } from "../pages/Dashboard"
 import { AuthRoute } from "../pages/AuthRoute"
+import ErrorPage from "../pages/ErrorPage"
 
 const router = createBrowserRouter([
     {
         path: "/",
+        errorElement: <ErrorPage />,
         element: (
-            <AuthRoute >
+            <AuthRoute>
                 <Home />
             </AuthRoute>
         ),
     },
     {
         path: "/login",
+        errorElement: <ErrorPage />,
         element: <LoginPage />
     },
     {
         path: '/',
-        element: <ProtetedRoute />,
+        errorElement: <ErrorPage />,
+        element: <ProtectedRoute />,
         children: [
             {
                 path: '/home',
@@ -51,6 +55,10 @@ const router = createBrowserRouter([
             {
                 path: "/my-stories",
                 element: <MyStories />,
+            },
+            {
+                path: "/my-stories/:storyId",
+                element: <Story />,
             },
             {
                 path: "/settings",

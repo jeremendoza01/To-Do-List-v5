@@ -8,8 +8,6 @@ export const useFetchProjects = () => {
         error: null, // Agregado para manejar errores
     });
 
-    const token = localStorage.getItem('authToken');
-
     useEffect(() => {
         const getProjects = async () => {
             try {

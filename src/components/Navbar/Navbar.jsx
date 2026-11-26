@@ -31,7 +31,7 @@ function Navbar() {
                     <div>
                         <ul className='lista-navbar'>
                             <Link to={"/home"} className='text-lista' >Home</Link>
-                            <Link to={"/my-projects"} className='text-lista' >My Proyects</Link>
+                            <Link to={"/my-projects"} className='text-lista' >My Projects</Link>
                             <Link to={"/my-stories"} className='text-lista'>My Stories</Link>
                         </ul>
                     </div>
