@@ -2,6 +2,7 @@ import { useParams, Link } from "react-router-dom";
 import { useMemo, useState } from "react";
 import "../pages/styles/styles-ProjectDetails.css";
 import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
+import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
 import { useFetchProjectsById } from "../hooks/hookMyProjectsById";
 import { useFetchEpics } from "../hooks/hookEpics";
 import { useFetchUsersById } from "../hooks/hookUsersById";
@@ -57,7 +58,7 @@ const ProjectDetails = () => {
                     <span>/</span>
                     <span className="current">{project?.name || "Detalle"}</span>
                 </nav>
-                {loading && <div className="empty-state-card">Cargando detalles del proyecto...</div>}
+                {loading && <LoadingScreen inline message="Cargando detalles del proyecto..." />}
                 {project && (
                     <>
                         <div className="project-hero-banner">

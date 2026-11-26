@@ -239,3 +239,27 @@ body {
     color: var(--text-main);
     font-weight: 600;
 }
+
+@media (max-width: 640px) {
+    .page-container {
+        margin: 18px auto 40px;
+        padding: 0 14px;
+    }
+
+    .page-header-card {
+        padding: 20px 18px;
+    }
+
+    .page-title {
+        font-size: 1.45rem;
+    }
+
+    .page-header-card .btn-primary {
+        width: 100%;
+        text-align: center;
+    }
+
+    .creation-card-form {
+        padding: 18px 16px;
+    }
+}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
+import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
 import "../pages/styles/styles-MyStories.css";
 import { StoryCard } from "../components/StoryCard/StoryCard";
 import { useFetchStories } from "../hooks/hookStories";
@@ -184,7 +185,7 @@ export const MyStories = () => {
                 )}
 
                 {loadingStories ? (
-                    <div className="empty-state-card">Cargando historias...</div>
+                    <LoadingScreen inline message="Cargando historias de usuario..." />
                 ) : filteredStories.length > 0 ? (
                     <div className="stories-grid">
                         {filteredStories.map((story) => (

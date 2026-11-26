@@ -1,6 +1,7 @@
 import { useState } from "react";
 import ProjectCard from "../components/ProyectCard/ProyectCard";
 import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
+import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
 import "./styles/styles-MyProjects.css";
 import { useFetchProjects } from "../hooks/hookMyProjects";
 import { useAuth } from "../auth/AuthProvider";
@@ -123,7 +124,7 @@ export const MyProjects = () => {
                 )}
 
                 {loadingProjects ? (
-                    <div className="empty-state-card">Cargando proyectos...</div>
+                    <LoadingScreen inline message="Cargando tus proyectos..." />
                 ) : projects && projects.length > 0 ? (
                     <div className="projects-grid">
                         {projects.map((project) => (

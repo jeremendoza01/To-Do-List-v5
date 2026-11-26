@@ -53,6 +53,10 @@
     transform: translateY(-1px);
 }
 
+.mobile-only-btn {
+    display: none;
+}
+
 .navbar-brand {
     display: inline-flex;
     align-items: center;
@@ -266,6 +270,14 @@
 }
 
 @media (max-width: 780px) {
+    .top-navbar {
+        padding: 0 14px;
+    }
+
+    .mobile-only-btn {
+        display: inline-flex;
+    }
+
     .desktop-nav-links {
         display: none;
     }
@@ -276,5 +288,22 @@
 
     .navbar-user-pill {
         padding: 4px;
+    }
+
+    .navbar-brand {
+        font-size: 1rem;
+        gap: 7px;
+    }
+
+    .text-login,
+    .text-register {
+        padding: 7px 11px;
+        font-size: 0.84rem;
+    }
+}
+
+@media (max-width: 420px) {
+    .nav-auth-buttons .text-register {
+        display: none;
     }
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
+import { HiChevronUp, HiChevronDown } from "react-icons/hi";
 import { useAuth } from "../auth/AuthProvider";
 import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
 import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
@@ -15,28 +16,9 @@ export const Dashboard = () => {
     const [tasks, setTasks] = useState([]);
     const [loadingData, setLoadingData] = useState(true);
 
-    // Panel activo de creación rápida en el Home: null | 'project' | 'story' | 'task'
-    const [activeForm, setActiveForm] = useState(null);
-    const [submitting, setSubmitting] = useState(false);
-    const [feedbackMsg, setFeedbackMsg] = useState("");
-
-    // Campos Nuevo Proyecto
-    const [projName, setProjName] = useState("");
-    const [projDesc, setProjDesc] = useState("");
-    const [projIcon, setProjIcon] = useState("🚀");
-
-    // Campos Nueva Historia
-    const [storyName, setStoryName] = useState("");
-    const [storyDesc, setStoryDesc] = useState("");
-    const [storyEpicId, setStoryEpicId] = useState("");
-    const [storyStatus, setStoryStatus] = useState("Por hacer");
-    const [storyPoints, setStoryPoints] = useState(3);
-
-    // Campos Nueva Tarea y filtro
+    // Filtro y estado de contracción del tablero de tareas
     const [filter, setFilter] = useState("all");
-    const [newTaskName, setNewTaskName] = useState("");
-    const [newTaskDesc, setNewTaskDesc] = useState("");
-    const [selectedStoryId, setSelectedStoryId] = useState("");
+    const [isTasksCollapsed, setIsTasksCollapsed] = useState(false);
 
     const fetchDashboardData = useCallback(async () => {
         setLoadingData(true);
@@ -48,22 +30,10 @@ export const Dashboard = () => {
                 supabase.from("tasks").select("*").order("created", { ascending: false }),
             ]);
 
-            const loadedProjects = projectsRes.data || [];
-            const loadedEpics = epicsRes.data || [];
-            const loadedStories = storiesRes.data || [];
-            const loadedTasks = tasksRes.data || [];
-
-            setProjects(loadedProjects);
-            setEpics(loadedEpics);
-            setStories(loadedStories);
-            setTasks(loadedTasks);
-
-            if (loadedEpics.length > 0) {
-                setStoryEpicId((prev) => prev || loadedEpics[0].id);
-            }
-            if (loadedStories.length > 0) {
-                setSelectedStoryId((prev) => prev || loadedStories[0].id);
-            }
+            setProjects(projectsRes.data || []);
+            setEpics(epicsRes.data || []);
+            setStories(storiesRes.data || []);
+            setTasks(tasksRes.data || []);
         } catch (err) {
             console.error("Error al cargar datos del panel:", err);
         } finally {
@@ -74,101 +44,6 @@ export const Dashboard = () => {
     useEffect(() => {
         fetchDashboardData();
     }, [fetchDashboardData]);
-
-    const showFeedback = (msg) => {
-        setFeedbackMsg(msg);
-        setTimeout(() => setFeedbackMsg(""), 3500);
-    };
-
-    const handleCreateProject = async (e) => {
-        e.preventDefault();
-        if (!projName.trim()) return;
-        setSubmitting(true);
-
-        const { data: createdProj, error } = await supabase
-            .from("projects")
-            .insert([
-                {
-                    name: projName.trim(),
-                    description: projDesc.trim() || "Proyecto sin descripción",
-                    icon: projIcon || "📁",
-                    owner: user?._id || null,
-                    members: user?._id ? [String(user._id)] : [],
-                },
-            ])
-            .select()
-            .single();
-
-        if (!error && createdProj) {
-            // Crear una épica inicial automáticamente para facilitar la carga de historias
-            await supabase.from("epics").insert([
-                {
-                    project_id: createdProj.id,
-                    name: "Épica General",
-                    description: `Épica principal de ${createdProj.name}`,
-                    icon: "📌",
-                },
-            ]);
-            setProjName("");
-            setProjDesc("");
-            setActiveForm(null);
-            showFeedback("Proyecto creado correctamente.");
-            await fetchDashboardData();
-        }
-        setSubmitting(false);
-    };
-
-    const handleCreateStory = async (e) => {
-        e.preventDefault();
-        if (!storyName.trim() || !storyEpicId) return;
-        setSubmitting(true);
-
-        const { error } = await supabase.from("stories").insert([
-            {
-                epic_id: storyEpicId,
-                name: storyName.trim(),
-                description: storyDesc.trim() || "Sin descripción",
-                icon: "📝",
-                owner: user?._id || null,
-                assigned_to: user?._id ? [String(user._id)] : [],
-                status: storyStatus,
-                points: Number(storyPoints) || 0,
-            },
-        ]);
-
-        if (!error) {
-            setStoryName("");
-            setStoryDesc("");
-            setActiveForm(null);
-            showFeedback("Historia creada correctamente.");
-            await fetchDashboardData();
-        }
-        setSubmitting(false);
-    };
-
-    const handleCreateQuickTask = async (e) => {
-        e.preventDefault();
-        if (!newTaskName.trim() || !selectedStoryId) return;
-
-        setSubmitting(true);
-        const { error } = await supabase.from("tasks").insert([
-            {
-                story_id: selectedStoryId,
-                name: newTaskName.trim(),
-                description: newTaskDesc.trim() || "Sin descripción",
-                done: false,
-            },
-        ]);
-
-        if (!error) {
-            setNewTaskName("");
-            setNewTaskDesc("");
-            if (activeForm === "task") setActiveForm(null);
-            showFeedback("Tarea agregada correctamente.");
-            await fetchDashboardData();
-        }
-        setSubmitting(false);
-    };
 
     const handleToggleTask = async (task) => {
         const { error } = await supabase
@@ -191,7 +66,7 @@ export const Dashboard = () => {
     };
 
     if (isLoading) {
-        return <LoadingScreen />;
+        return <LoadingScreen message="Preparando tu panel..." />;
     }
 
     const displayName = user?.name?.first
@@ -227,239 +102,26 @@ export const Dashboard = () => {
         <>
             <NavbarLogged />
             <div className="dashboard-wrapper">
-                {/* Banner de bienvenida y acciones rápidas */}
+                {/* Banner de bienvenida limpio y responsivo */}
                 <section className="dashboard-hero">
                     <div className="dashboard-hero-text">
                         <span className="dashboard-date">{todayFormatted}</span>
                         <h1 className="dashboard-title">¡Hola, {displayName}! 👋</h1>
                         <p className="dashboard-subtitle">
-                            Organiza tus proyectos, historias de usuario y tareas desde tu panel principal.
+                            Supervisa el avance de tus proyectos, historias de usuario y tareas activas.
                         </p>
                     </div>
-                    <div className="dashboard-hero-actions">
-                        <button
-                            type="button"
-                            className={`hero-action-btn ${activeForm === "project" ? "active" : ""}`}
-                            onClick={() => setActiveForm(activeForm === "project" ? null : "project")}
-                        >
-                            + Nuevo Proyecto
-                        </button>
-                        <button
-                            type="button"
-                            className={`hero-action-btn ${activeForm === "story" ? "active" : ""}`}
-                            onClick={() => setActiveForm(activeForm === "story" ? null : "story")}
-                        >
-                            + Nueva Historia
-                        </button>
-                        <button
-                            type="button"
-                            className={`hero-action-btn ${activeForm === "task" ? "active" : ""}`}
-                            onClick={() => setActiveForm(activeForm === "task" ? null : "task")}
-                        >
-                            + Nueva Tarea
-                        </button>
+                    <div className="dashboard-hero-summary">
+                        <div className="hero-stat-pill">
+                            <span className="hero-stat-num">{pendingTasksCount}</span>
+                            <span className="hero-stat-text">Tareas pendientes</span>
+                        </div>
+                        <div className="hero-stat-pill">
+                            <span className="hero-stat-num">{progressPercent}%</span>
+                            <span className="hero-stat-text">Avance global</span>
+                        </div>
                     </div>
                 </section>
-
-                {feedbackMsg && <div className="dashboard-toast">{feedbackMsg}</div>}
-
-                {/* Formularios desplegables de creación rápida */}
-                {activeForm === "project" && (
-                    <section className="dashboard-quick-modal">
-                        <div className="quick-modal-header">
-                            <h3>Crear Nuevo Proyecto</h3>
-                            <button type="button" className="close-modal-btn" onClick={() => setActiveForm(null)}>✕</button>
-                        </div>
-                        <form className="modal-form-grid" onSubmit={handleCreateProject}>
-                            <div className="form-group">
-                                <label>Ícono</label>
-                                <select
-                                    className="quick-input"
-                                    value={projIcon}
-                                    onChange={(e) => setProjIcon(e.target.value)}
-                                >
-                                    <option value="🚀">🚀 Lanzamiento</option>
-                                    <option value="💻">💻 Desarrollo</option>
-                                    <option value="📊">📊 Negocios</option>
-                                    <option value="🎨">🎨 Diseño</option>
-                                    <option value="📱">📱 App Móvil</option>
-                                </select>
-                            </div>
-                            <div className="form-group">
-                                <label>Nombre del Proyecto</label>
-                                <input
-                                    type="text"
-                                    className="quick-input"
-                                    placeholder="Ej. Portal de Clientes"
-                                    value={projName}
-                                    onChange={(e) => setProjName(e.target.value)}
-                                    required
-                                />
-                            </div>
-                            <div className="form-group form-group-full">
-                                <label>Descripción</label>
-                                <input
-                                    type="text"
-                                    className="quick-input"
-                                    placeholder="Describe el objetivo principal del proyecto..."
-                                    value={projDesc}
-                                    onChange={(e) => setProjDesc(e.target.value)}
-                                    required
-                                />
-                            </div>
-                            <div className="modal-form-actions">
-                                <button type="submit" className="quick-add-btn" disabled={submitting}>
-                                    {submitting ? "Creando..." : "Guardar Proyecto"}
-                                </button>
-                                <button type="button" className="btn-secondary" onClick={() => setActiveForm(null)}>
-                                    Cancelar
-                                </button>
-                            </div>
-                        </form>
-                    </section>
-                )}
-
-                {activeForm === "story" && (
-                    <section className="dashboard-quick-modal">
-                        <div className="quick-modal-header">
-                            <h3>Crear Nueva Historia de Usuario</h3>
-                            <button type="button" className="close-modal-btn" onClick={() => setActiveForm(null)}>✕</button>
-                        </div>
-                        {epics.length === 0 ? (
-                            <p className="panel-empty">Primero crea un proyecto para poder asignarle historias.</p>
-                        ) : (
-                            <form className="modal-form-grid" onSubmit={handleCreateStory}>
-                                <div className="form-group">
-                                    <label>Épica asociada</label>
-                                    <select
-                                        className="quick-input"
-                                        value={storyEpicId}
-                                        onChange={(e) => setStoryEpicId(e.target.value)}
-                                        required
-                                    >
-                                        {epics.map((ep) => (
-                                            <option key={ep.id} value={ep.id}>
-                                                {ep.icon || "📌"} {ep.name}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <div className="form-group">
-                                    <label>Título de la Historia</label>
-                                    <input
-                                        type="text"
-                                        className="quick-input"
-                                        placeholder="Ej. Autenticación de usuarios"
-                                        value={storyName}
-                                        onChange={(e) => setStoryName(e.target.value)}
-                                        required
-                                    />
-                                </div>
-                                <div className="form-group">
-                                    <label>Estado</label>
-                                    <select
-                                        className="quick-input"
-                                        value={storyStatus}
-                                        onChange={(e) => setStoryStatus(e.target.value)}
-                                    >
-                                        <option value="Por hacer">Por hacer</option>
-                                        <option value="En progreso">En progreso</option>
-                                        <option value="Finalizada">Finalizada</option>
-                                    </select>
-                                </div>
-                                <div className="form-group">
-                                    <label>Puntos de Esfuerzo</label>
-                                    <input
-                                        type="number"
-                                        min="1"
-                                        max="21"
-                                        className="quick-input"
-                                        value={storyPoints}
-                                        onChange={(e) => setStoryPoints(e.target.value)}
-                                    />
-                                </div>
-                                <div className="form-group form-group-full">
-                                    <label>Descripción</label>
-                                    <input
-                                        type="text"
-                                        className="quick-input"
-                                        placeholder="Como usuario quiero..."
-                                        value={storyDesc}
-                                        onChange={(e) => setStoryDesc(e.target.value)}
-                                        required
-                                    />
-                                </div>
-                                <div className="modal-form-actions">
-                                    <button type="submit" className="quick-add-btn" disabled={submitting}>
-                                        {submitting ? "Guardando..." : "Guardar Historia"}
-                                    </button>
-                                    <button type="button" className="btn-secondary" onClick={() => setActiveForm(null)}>
-                                        Cancelar
-                                    </button>
-                                </div>
-                            </form>
-                        )}
-                    </section>
-                )}
-
-                {activeForm === "task" && (
-                    <section className="dashboard-quick-modal">
-                        <div className="quick-modal-header">
-                            <h3>Crear Nueva Tarea</h3>
-                            <button type="button" className="close-modal-btn" onClick={() => setActiveForm(null)}>✕</button>
-                        </div>
-                        {stories.length === 0 ? (
-                            <p className="panel-empty">Primero crea una historia para agregar tareas.</p>
-                        ) : (
-                            <form className="modal-form-grid" onSubmit={handleCreateQuickTask}>
-                                <div className="form-group">
-                                    <label>Historia asociada</label>
-                                    <select
-                                        className="quick-input"
-                                        value={selectedStoryId}
-                                        onChange={(e) => setSelectedStoryId(e.target.value)}
-                                        required
-                                    >
-                                        {stories.map((st) => (
-                                            <option key={st.id} value={st.id}>
-                                                {st.icon || "📝"} {st.name}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <div className="form-group">
-                                    <label>Nombre de la Tarea</label>
-                                    <input
-                                        type="text"
-                                        className="quick-input"
-                                        placeholder="Ej. Validar formulario de contacto"
-                                        value={newTaskName}
-                                        onChange={(e) => setNewTaskName(e.target.value)}
-                                        required
-                                    />
-                                </div>
-                                <div className="form-group form-group-full">
-                                    <label>Descripción</label>
-                                    <input
-                                        type="text"
-                                        className="quick-input"
-                                        placeholder="Detalles de lo que se debe realizar..."
-                                        value={newTaskDesc}
-                                        onChange={(e) => setNewTaskDesc(e.target.value)}
-                                    />
-                                </div>
-                                <div className="modal-form-actions">
-                                    <button type="submit" className="quick-add-btn" disabled={submitting}>
-                                        {submitting ? "Guardando..." : "Guardar Tarea"}
-                                    </button>
-                                    <button type="button" className="btn-secondary" onClick={() => setActiveForm(null)}>
-                                        Cancelar
-                                    </button>
-                                </div>
-                            </form>
-                        )}
-                    </section>
-                )}
 
                 {/* Tarjetas de métricas clave (KPIs) */}
                 <section className="dashboard-kpi-grid">
@@ -478,7 +140,7 @@ export const Dashboard = () => {
                     <div className="kpi-card kpi-orange">
                         <span className="kpi-label">Tareas Pendientes</span>
                         <strong className="kpi-value">{pendingTasksCount}</strong>
-                        <span className="kpi-footer">Requieren tu atención</span>
+                        <span className="kpi-footer">Por completar</span>
                     </div>
                     <div className="kpi-card kpi-green">
                         <span className="kpi-label">Tareas Completadas</span>
@@ -505,122 +167,120 @@ export const Dashboard = () => {
 
                 {/* Contenido principal en 2 columnas */}
                 <div className="dashboard-main-grid">
-                    {/* Columna izquierda: Gestión rápida de tareas */}
-                    <section className="dashboard-panel">
+                    {/* Columna izquierda: Tablero de tareas contraíble */}
+                    <section className={`dashboard-panel ${isTasksCollapsed ? "panel-collapsed" : ""}`}>
                         <div className="panel-header">
-                            <h2>Tablero de Tareas</h2>
-                            <div className="task-filters">
-                                <button
-                                    type="button"
-                                    className={`filter-btn ${filter === "all" ? "active" : ""}`}
-                                    onClick={() => setFilter("all")}
-                                >
-                                    Todas ({tasks.length})
-                                </button>
-                                <button
-                                    type="button"
-                                    className={`filter-btn ${filter === "pending" ? "active" : ""}`}
-                                    onClick={() => setFilter("pending")}
-                                >
-                                    Pendientes ({pendingTasksCount})
-                                </button>
-                                <button
-                                    type="button"
-                                    className={`filter-btn ${filter === "done" ? "active" : ""}`}
-                                    onClick={() => setFilter("done")}
-                                >
-                                    Completadas ({completedTasksCount})
-                                </button>
+                            <div className="panel-title-group">
+                                <h2>Tablero de Tareas</h2>
+                                <span className="task-count-badge">
+                                    {pendingTasksCount} pendientes · {completedTasksCount} listas
+                                </span>
                             </div>
+                            <button
+                                type="button"
+                                className="collapse-toggle-btn"
+                                onClick={() => setIsTasksCollapsed((prev) => !prev)}
+                                aria-expanded={!isTasksCollapsed}
+                            >
+                                {isTasksCollapsed ? (
+                                    <>
+                                        Expandir <HiChevronDown />
+                                    </>
+                                ) : (
+                                    <>
+                                        Contraer <HiChevronUp />
+                                    </>
+                                )}
+                            </button>
                         </div>
 
-                        {/* Formulario rápido para agregar tarea */}
-                        <form className="quick-task-form" onSubmit={handleCreateQuickTask}>
-                            {stories.length > 0 && (
-                                <select
-                                    className="quick-select"
-                                    value={selectedStoryId}
-                                    onChange={(e) => setSelectedStoryId(e.target.value)}
-                                    title="Historia asociada"
-                                >
-                                    {stories.map((st) => (
-                                        <option key={st.id} value={st.id}>
-                                            {st.name}
-                                        </option>
-                                    ))}
-                                </select>
-                            )}
-                            <input
-                                type="text"
-                                className="quick-input"
-                                placeholder="Escribe una nueva tarea..."
-                                value={newTaskName}
-                                onChange={(e) => setNewTaskName(e.target.value)}
-                                required
-                            />
-                            <input
-                                type="text"
-                                className="quick-input"
-                                placeholder="Descripción breve..."
-                                value={newTaskDesc}
-                                onChange={(e) => setNewTaskDesc(e.target.value)}
-                            />
-                            <button
-                                type="submit"
-                                className="quick-add-btn"
-                                disabled={submitting || !selectedStoryId}
-                            >
-                                {submitting ? "Guardando..." : "+ Agregar"}
-                            </button>
-                        </form>
-
-                        {/* Lista de tareas */}
-                        {loadingData ? (
-                            <p className="panel-empty">Cargando tareas...</p>
-                        ) : filteredTasks.length > 0 ? (
-                            <ul className="dashboard-task-list">
-                                {filteredTasks.map((task) => {
-                                    const parentStory = stories.find((s) => s.id === task.story_id);
-                                    return (
-                                        <li
-                                            key={task.id}
-                                            className={`dashboard-task-item ${task.done ? "is-done" : ""}`}
+                        {!isTasksCollapsed && (
+                            <div className="collapsible-panel-body">
+                                <div className="task-filters-bar">
+                                    <div className="task-filters">
+                                        <button
+                                            type="button"
+                                            className={`filter-btn ${filter === "all" ? "active" : ""}`}
+                                            onClick={() => setFilter("all")}
                                         >
-                                            <label className="task-check-label">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={Boolean(task.done)}
-                                                    onChange={() => handleToggleTask(task)}
-                                                />
-                                                <div className="task-text-group">
-                                                    <span className="task-title">{task.name}</span>
-                                                    {task.description && (
-                                                        <span className="task-desc">{task.description}</span>
-                                                    )}
-                                                    {parentStory && (
-                                                        <Link
-                                                            to={`/my-stories/${parentStory.id}`}
-                                                            className="task-story-badge"
-                                                        >
-                                                            Historia: {parentStory.name}
-                                                        </Link>
-                                                    )}
-                                                </div>
-                                            </label>
-                                            <button
-                                                type="button"
-                                                className="task-delete-btn"
-                                                onClick={() => handleDeleteTask(task.id)}
-                                                title="Eliminar tarea"
-                                            >
-                                                Eliminar
-                                            </button>
-                                        </li>
-                                    );
-                                })}
-                            </ul>
-                        ) : (
-                            <p className="panel-empty">No hay tareas para este filtro.</p>
+                                            Todas ({tasks.length})
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className={`filter-btn ${filter === "pending" ? "active" : ""}`}
+                                            onClick={() => setFilter("pending")}
+                                        >
+                                            Pendientes ({pendingTasksCount})
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className={`filter-btn ${filter === "done" ? "active" : ""}`}
+                                            onClick={() => setFilter("done")}
+                                        >
+                                            Completadas ({completedTasksCount})
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {loadingData ? (
+                                    <LoadingScreen inline message="Cargando tablero de tareas..." />
+                                ) : filteredTasks.length > 0 ? (
+                                    <ul className="dashboard-task-list">
+                                        {filteredTasks.map((task) => {
+                                            const parentStory = stories.find(
+                                                (s) => s.id === task.story_id
+                                            );
+                                            return (
+                                                <li
+                                                    key={task.id}
+                                                    className={`dashboard-task-item ${task.done ? "is-done" : ""}`}
+                                                >
+                                                    <label className="task-check-label">
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={Boolean(task.done)}
+                                                            onChange={() => handleToggleTask(task)}
+                                                        />
+                                                        <div className="task-text-group">
+                                                            <span className="task-title">
+                                                                {task.name}
+                                                            </span>
+                                                            {task.description && (
+                                                                <span className="task-desc">
+                                                                    {task.description}
+                                                                </span>
+                                                            )}
+                                                            {parentStory && (
+                                                                <Link
+                                                                    to={`/my-stories/${parentStory.id}`}
+                                                                    className="task-story-badge"
+                                                                >
+                                                                    Historia: {parentStory.name}
+                                                                </Link>
+                                                            )}
+                                                        </div>
+                                                    </label>
+                                                    <button
+                                                        type="button"
+                                                        className="task-delete-btn"
+                                                        onClick={() => handleDeleteTask(task.id)}
+                                                        title="Eliminar tarea"
+                                                    >
+                                                        Eliminar
+                                                    </button>
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                ) : (
+                                    <div className="panel-empty">
+                                        <p>No hay tareas para este filtro.</p>
+                                        <Link to="/my-stories" className="panel-link">
+                                            Ir a Mis Historias para gestionar tareas →
+                                        </Link>
+                                    </div>
+                                )}
+                            </div>
                         )}
                     </section>
 
@@ -629,10 +289,12 @@ export const Dashboard = () => {
                         <section className="dashboard-panel">
                             <div className="panel-header">
                                 <h2>Proyectos Recientes</h2>
-                                <Link to="/my-projects" className="panel-link">Ver todos →</Link>
+                                <Link to="/my-projects" className="panel-link">
+                                    Ver todos →
+                                </Link>
                             </div>
                             {loadingData ? (
-                                <p className="panel-empty">Cargando proyectos...</p>
+                                <LoadingScreen inline message="Cargando proyectos..." />
                             ) : projects.length > 0 ? (
                                 <ul className="dashboard-project-list">
                                     {projects.slice(0, 4).map((proj) => (
@@ -641,7 +303,9 @@ export const Dashboard = () => {
                                                 to={`/my-projects/${proj.id}`}
                                                 className="dashboard-project-item"
                                             >
-                                                <span className="project-icon">{proj.icon || "📁"}</span>
+                                                <span className="project-icon">
+                                                    {proj.icon || "📁"}
+                                                </span>
                                                 <div className="project-item-info">
                                                     <strong>{proj.name}</strong>
                                                     <p>{proj.description}</p>
@@ -652,7 +316,12 @@ export const Dashboard = () => {
                                     ))}
                                 </ul>
                             ) : (
-                                <p className="panel-empty">No hay proyectos registrados.</p>
+                                <div className="panel-empty">
+                                    <p>No hay proyectos registrados.</p>
+                                    <Link to="/my-projects" className="panel-link">
+                                        Crear proyecto en Mis Proyectos →
+                                    </Link>
+                                </div>
                             )}
                         </section>
 
@@ -670,7 +339,7 @@ export const Dashboard = () => {
                                     <span className="quick-link-icon">📝</span>
                                     <div>
                                         <strong>Mis Historias</strong>
-                                        <p>Gestionar historias de usuario</p>
+                                        <p>Gestionar y crear historias de usuario</p>
                                     </div>
                                 </Link>
                                 <Link to="/settings" className="quick-link-card">

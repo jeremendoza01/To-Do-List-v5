@@ -1,4 +1,3 @@
-
 # 📋 Task Tracker — Sistema de Gestión de Proyectos y Tareas
 
 Aplicación web desarrollada como proyecto final para la cátedra de **Programación Web**. Permite organizar y gestionar el flujo de trabajo bajo una estructura ágil jerárquica (**Proyectos → Épicas → Historias de Usuario → Tareas**), con autenticación de usuarios, métricas de progreso en tiempo real y persistencia en base de datos relacional.

@@ -1,43 +1,164 @@
-/* Global Styles for the Loading Screen */
+/* Pantalla de carga completa e inline moderna */
 .loading-screen {
     display: flex;
-    flex-direction: column;
     justify-content: center;
     align-items: center;
-    height: 100vh;
-    background-color: #f0f0f5;
-    color: #333;
-    font-family: 'Roboto', sans-serif;
+    min-height: 100vh;
+    width: 100%;
+    background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+    padding: 20px;
+    font-family: "Poppins", "Noto Sans", sans-serif;
 }
 
-/* Spinner Styles */
-.spinner {
-    border: 6px solid #f3f3f3;
-    /* Light grey */
-    border-top: 6px solid #3498db;
-    /* Blue */
+.loading-inline-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding: 48px 20px;
+    font-family: "Poppins", "Noto Sans", sans-serif;
+}
+
+.loading-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 36px 44px;
+    border-radius: 20px;
+    max-width: 360px;
+    width: 100%;
+}
+
+.loading-screen .loading-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.loading-inline-container .loading-card {
+    background: #ffffff;
+    border: 1px solid var(--border-color, #e2e8f0);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+}
+
+/* Spinner Orbital Multicapa */
+.orbital-loader {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.orbital-ring {
+    position: absolute;
     border-radius: 50%;
-    width: 60px;
-    height: 60px;
-    animation: spin 1s linear infinite;
+    border: 3px solid transparent;
 }
 
-/* Spinner Animation */
-@keyframes spin {
+.ring-outer {
+    width: 76px;
+    height: 76px;
+    border-top-color: #17a2b8;
+    border-right-color: rgba(23, 162, 184, 0.35);
+    animation: orbitSpin 1.2s cubic-bezier(0.5, 0.1, 0.5, 0.9) infinite;
+}
+
+.ring-middle {
+    width: 52px;
+    height: 52px;
+    border-bottom-color: #38bdf8;
+    border-left-color: rgba(56, 189, 248, 0.35);
+    animation: orbitSpinReverse 0.95s linear infinite;
+}
+
+.orbital-core {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #17a2b8, #38bdf8);
+    box-shadow: 0 0 16px rgba(23, 162, 184, 0.8);
+    animation: corePulse 1.4s ease-in-out infinite;
+}
+
+.loading-brand {
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #17a2b8;
+    margin-bottom: 6px;
+}
+
+.loading-message {
+    margin: 0 0 18px;
+    font-size: 0.96rem;
+    font-weight: 500;
+}
+
+.loading-screen .loading-message {
+    color: #e2e8f0;
+}
+
+.loading-inline-container .loading-message {
+    color: #475569;
+}
+
+/* Barra de progreso animada */
+.loading-progress-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(23, 162, 184, 0.16);
+    position: relative;
+}
+
+.loading-progress-bar {
+    width: 45%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #17a2b8, #38bdf8, #17a2b8);
+    animation: progressSlide 1.35s ease-in-out infinite;
+}
+
+@keyframes orbitSpin {
     0% {
         transform: rotate(0deg);
     }
-
     100% {
         transform: rotate(360deg);
     }
 }
 
-/* Loading Text Styles */
-.loading-screen p {
-    font-size: 1.5em;
-    color: #3498db;
-    margin-top: 20px;
-    text-transform: uppercase;
-    letter-spacing: 1.4px;
+@keyframes orbitSpinReverse {
+    0% {
+        transform: rotate(360deg);
+    }
+    100% {
+        transform: rotate(0deg);
+    }
+}
+
+@keyframes corePulse {
+    0%, 100% {
+        transform: scale(0.85);
+        opacity: 0.8;
+    }
+    50% {
+        transform: scale(1.15);
+        opacity: 1;
+    }
+}
+
+@keyframes progressSlide {
+    0% {
+        transform: translateX(-110%);
+    }
+    100% {
+        transform: translateX(230%);
+    }
 }

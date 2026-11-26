@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { StoryCard } from "../components/StoryCard/StoryCard";
 import "./styles/styles-Epic.css";
 import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
+import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
 import { useFetchEpicsById } from "../hooks/hookEpicsById";
 import { useFetchStoriesEpic } from "../hooks/hookStoriesEpic";
 import { useAuth } from "../auth/AuthProvider";
@@ -157,7 +158,7 @@ export const Epic = () => {
                         Historias de Usuario ({storiesData.length})
                     </h3>
                     {loadingStories ? (
-                        <p>Cargando historias...</p>
+                        <LoadingScreen inline message="Cargando historias de la épica..." />
                     ) : storiesData.length > 0 ? (
                         <div className="link-story">
                             {storiesData.map((story) => (

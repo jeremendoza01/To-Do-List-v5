@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
+import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
 import { useFetchStoryById } from "../hooks/hookStoriesById";
 import { useFetchUsersById } from "../hooks/hookUsersById";
 import { useFetchTasksStory } from "../hooks/hookTasksStory";
@@ -145,7 +146,7 @@ export const Story = () => {
                     <span className="current">{story?.name || "Historia"}</span>
                 </nav>
                 {loadingStory ? (
-                    <div className="empty-state-card">Cargando detalles de la historia...</div>
+                    <LoadingScreen inline message="Cargando detalles de la historia..." />
                 ) : story ? (
                     <div>
                         <div className="story-hero-header">
