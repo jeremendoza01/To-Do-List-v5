@@ -49,19 +49,18 @@ Aplicación web desarrollada como proyecto final para la cátedra de **Programac
 
 ```text
 To-Do-List-v5/
-├── public/
 ├── src/
 │   ├── assets/          # Recursos gráficos e íconos SVG
 │   ├── auth/            # AuthProvider y contexto de sesión de usuario
 │   ├── components/      # Componentes reutilizables (Navbar, Cards, Login, Register, TaskList)
-│   ├── context/         # Contextos adicionales de la aplicación
 │   ├── hooks/           # Custom Hooks para consulta y actualización de datos
 │   ├── pages/           # Vistas principales (Home, Dashboard, MyProjects, Epic, Story, Settings)
 │   ├── routes/          # Configuración de rutas públicas y protegidas (Router.jsx)
 │   ├── utils/           # Configuración del cliente de base de datos
 │   ├── index.css        # Variables globales y sistema de diseño unificado
 │   └── main.jsx         # Punto de entrada de la aplicación
-├── .env                 # Variables de entorno (URL y clave pública de conexión)
+├── .env                 # Variables de entorno locales (no versionado)
+├── .env.example         # Plantilla de variables de entorno requeridas
 ├── package.json
 └── vite.config.js
 ```

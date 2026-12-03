@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { HiMenu, HiOutlineX, HiArrowLeft } from "react-icons/hi";
 import { useAuth } from "../../auth/AuthProvider";
-import "./styles-NavBarLogged.css";
+import "../Navbar/styles.css";
 
 function NavbarLogged() {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);

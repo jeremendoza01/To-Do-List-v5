@@ -3,8 +3,8 @@ import Home from "../pages/Home"
 import { Epic } from "../pages/Epic"
 import { MyProjects } from "../pages/MyProjects"
 import { Story } from "../pages/Story"
-import { LoginPage } from "../pages/Login"
-import { RegisterPage } from "../pages/Register"
+import Login from "../components/Login/Login"
+import Register from "../components/Register/Register"
 import { MyStories } from "../pages/MyStories"
 import ProjectDetails from "../pages/ProjectDetails"
 import Settings from "../pages/Settings"
@@ -26,12 +26,20 @@ const router = createBrowserRouter([
     {
         path: "/login",
         errorElement: <ErrorPage />,
-        element: <LoginPage />
+        element: (
+            <AuthRoute>
+                <Login />
+            </AuthRoute>
+        ),
     },
     {
         path: "/register",
         errorElement: <ErrorPage />,
-        element: <RegisterPage />
+        element: (
+            <AuthRoute>
+                <Register />
+            </AuthRoute>
+        ),
     },
     {
         path: '/',

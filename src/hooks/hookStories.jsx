@@ -37,6 +37,3 @@ export const useFetchStories = () => {
 
     return { ...state, refetch: fetchStories };
 };
-
-export const hookStories = useFetchStories;
-export default useFetchStories;

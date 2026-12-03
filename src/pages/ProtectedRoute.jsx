@@ -11,5 +11,3 @@ export const ProtectedRoute = () => {
 
     return auth.isAuthenticated ? <Outlet /> : <Navigate to={'/'} />
 }
-
-export const ProtetedRoute = ProtectedRoute

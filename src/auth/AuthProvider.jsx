@@ -1,5 +1,4 @@
 import { useContext, createContext, useState, useEffect } from "react";
-import { API_URL } from "../api";
 import { supabase } from "../utils/supabase";
 
 const AuthContext = createContext({
@@ -36,12 +35,30 @@ export const AuthProvider = ({ children }) => {
         }
     }, []);
 
+    const saveSession = (sbUser) => {
+        const formattedUser = {
+            _id: sbUser.id,
+            id: sbUser.id,
+            username: sbUser.username,
+            email: sbUser.email,
+            name: {
+                first: sbUser.first_name,
+                last: sbUser.last_name,
+            },
+        };
+        localStorage.setItem('authToken', `sb-${sbUser.id}`);
+        localStorage.setItem('user', JSON.stringify(formattedUser));
+        setIsAuthenticated(true);
+        setUser(formattedUser);
+        return formattedUser;
+    };
+
     const login = async (username, password) => {
         setIsLoading(true);
         try {
             const cleanInput = username.trim();
 
-            // 1. Intentar autenticar primero contra la tabla users de Supabase
+            // Autenticar contra la tabla users de Supabase
             const { data: sbUser, error: sbError } = await supabase
                 .from('users')
                 .select('*')
@@ -49,40 +66,11 @@ export const AuthProvider = ({ children }) => {
                 .eq('password', password)
                 .maybeSingle();
 
-            if (!sbError && sbUser) {
-                const formattedUser = {
-                    _id: sbUser.id,
-                    id: sbUser.id,
-                    username: sbUser.username,
-                    email: sbUser.email,
-                    name: {
-                        first: sbUser.first_name,
-                        last: sbUser.last_name,
-                    },
-                };
-                const sessionToken = `sb-${sbUser.id}`;
-                localStorage.setItem('authToken', sessionToken);
-                localStorage.setItem('user', JSON.stringify(formattedUser));
-                setIsAuthenticated(true);
-                setUser(formattedUser);
-                return formattedUser;
+            if (sbError || !sbUser) {
+                throw new Error('Credenciales incorrectas');
             }
 
-            // 2. Fallback a la API externa para usuarios existentes de prueba
-            const response = await fetch(`${API_URL}/login`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username: cleanInput, password }),
-            });
-
-            if (!response.ok) throw new Error('Credenciales incorrectas');
-
-            const { token, user: apiUser } = await response.json();
-            localStorage.setItem('authToken', token);
-            localStorage.setItem('user', JSON.stringify(apiUser));
-            setIsAuthenticated(true);
-            setUser(apiUser);
-            return apiUser;
+            return saveSession(sbUser);
         } catch (err) {
             throw new Error(err.message || 'Error al iniciar sesión');
         } finally {
@@ -128,23 +116,7 @@ export const AuthProvider = ({ children }) => {
                 throw new Error(insertError.message || 'No se pudo crear la cuenta.');
             }
 
-            const formattedUser = {
-                _id: newUser.id,
-                id: newUser.id,
-                username: newUser.username,
-                email: newUser.email,
-                name: {
-                    first: newUser.first_name,
-                    last: newUser.last_name,
-                },
-            };
-
-            const sessionToken = `sb-${newUser.id}`;
-            localStorage.setItem('authToken', sessionToken);
-            localStorage.setItem('user', JSON.stringify(formattedUser));
-            setIsAuthenticated(true);
-            setUser(formattedUser);
-            return formattedUser;
+            return saveSession(newUser);
         } finally {
             setIsLoading(false);
         }

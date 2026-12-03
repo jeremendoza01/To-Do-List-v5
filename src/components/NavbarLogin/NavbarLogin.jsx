@@ -1,6 +1,6 @@
 import { HiOutlineHome } from "react-icons/hi";
 import { Link } from "react-router-dom";
-import "./styles.css";
+import "../Navbar/styles.css";
 
 function NavbarLogin() {
     return (
