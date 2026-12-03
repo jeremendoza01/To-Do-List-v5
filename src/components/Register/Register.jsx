@@ -61,10 +61,13 @@ const Register = () => {
                     <div className="div-usuario">
                         <div className="register-row">
                             <div className="register-field">
-                                <label>Nombre</label>
+                                <label htmlFor="register-first-name">Nombre</label>
                                 <input
+                                    id="register-first-name"
+                                    name="firstName"
                                     className="input"
                                     type="text"
+                                    autoComplete="given-name"
                                     placeholder="Ej. Juan"
                                     value={firstName}
                                     onChange={(e) => setFirstName(e.target.value)}
@@ -72,10 +75,13 @@ const Register = () => {
                                 />
                             </div>
                             <div className="register-field">
-                                <label>Apellido</label>
+                                <label htmlFor="register-last-name">Apellido</label>
                                 <input
+                                    id="register-last-name"
+                                    name="lastName"
                                     className="input"
                                     type="text"
+                                    autoComplete="family-name"
                                     placeholder="Ej. Pérez"
                                     value={lastName}
                                     onChange={(e) => setLastName(e.target.value)}
@@ -84,8 +90,10 @@ const Register = () => {
                             </div>
                         </div>
 
-                        <label>Nombre de Usuario</label>
+                        <label htmlFor="register-username">Nombre de Usuario</label>
                         <input
+                            id="register-username"
+                            name="username"
                             className="input"
                             type="text"
                             autoComplete="username"
@@ -95,29 +103,38 @@ const Register = () => {
                             required
                         />
 
-                        <label>Correo Electrónico (opcional)</label>
+                        <label htmlFor="register-email">Correo Electrónico (opcional)</label>
                         <input
+                            id="register-email"
+                            name="email"
                             className="input"
                             type="text"
+                            autoComplete="email"
                             placeholder="Opcional — ej. juan@ejemplo.com"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                         />
 
-                        <label>Contraseña</label>
+                        <label htmlFor="register-password">Contraseña</label>
                         <input
+                            id="register-password"
+                            name="password"
                             className="input"
                             type="password"
+                            autoComplete="new-password"
                             placeholder="Mínimo 6 caracteres"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             required
                         />
 
-                        <label>Confirmar Contraseña</label>
+                        <label htmlFor="register-confirm-password">Confirmar Contraseña</label>
                         <input
+                            id="register-confirm-password"
+                            name="confirmPassword"
                             className="input"
                             type="password"
+                            autoComplete="new-password"
                             placeholder="Repite tu contraseña"
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}

@@ -38,8 +38,10 @@ const Login = () => {
                     {error && <p className="error">{error}</p>}
 
                     <div className="div-usuario">
-                        <label>Nombre de Usuario</label>
+                        <label htmlFor="login-username">Nombre de Usuario</label>
                         <input
+                            id="login-username"
+                            name="username"
                             className="input"
                             type="text"
                             autoComplete="username"
@@ -49,10 +51,13 @@ const Login = () => {
                             required
                         />
 
-                        <label>Contraseña</label>
+                        <label htmlFor="login-password">Contraseña</label>
                         <input
+                            id="login-password"
+                            name="password"
                             className="input"
                             type="password"
+                            autoComplete="current-password"
                             placeholder="Ingresa tu contraseña"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
