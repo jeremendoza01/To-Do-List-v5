@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { HiMenu, HiOutlineX } from "react-icons/hi";
-import { useAuth } from "../../auth/AuthProvider";
+import { useAuth } from "../../auth/useAuth";
+import ThemeToggle from "../ThemeToggle/ThemeToggle";
 import "./styles.css";
 
 function Navbar() {
@@ -37,6 +38,7 @@ function Navbar() {
                     </div>
 
                     <div className="nav-auth-buttons">
+                        <ThemeToggle />
                         {isAuthenticated ? (
                             <Link to="/home" className="text-login">
                                 Ir a mi Panel →

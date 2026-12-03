@@ -1,14 +1,16 @@
 import { useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { HiChevronUp, HiChevronDown } from "react-icons/hi";
-import { useAuth } from "../auth/AuthProvider";
+import { useAuth } from "../auth/useAuth";
 import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
 import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
 import { supabase } from "../utils/supabase";
+import { fetchUserScope } from "../utils/userScope";
 import "./styles/styles-Dashboard.css";
 
 export const Dashboard = () => {
     const { user, isLoading } = useAuth();
+    const userId = user?._id || user?.id;
 
     const [projects, setProjects] = useState([]);
     const [epics, setEpics] = useState([]);
@@ -23,23 +25,18 @@ export const Dashboard = () => {
     const fetchDashboardData = useCallback(async () => {
         setLoadingData(true);
         try {
-            const [projectsRes, epicsRes, storiesRes, tasksRes] = await Promise.all([
-                supabase.from("projects").select("*").order("created_at", { ascending: false }),
-                supabase.from("epics").select("*").order("created_at", { ascending: false }),
-                supabase.from("stories").select("*").order("created", { ascending: false }),
-                supabase.from("tasks").select("*").order("created", { ascending: false }),
-            ]);
+            const scope = await fetchUserScope(userId, { epics: true, stories: true, tasks: true });
 
-            setProjects(projectsRes.data || []);
-            setEpics(epicsRes.data || []);
-            setStories(storiesRes.data || []);
-            setTasks(tasksRes.data || []);
+            setProjects(scope.projects);
+            setEpics(scope.epics);
+            setStories(scope.stories);
+            setTasks(scope.tasks);
         } catch (err) {
             console.error("Error al cargar datos del panel:", err);
         } finally {
             setLoadingData(false);
         }
-    }, []);
+    }, [userId]);
 
     useEffect(() => {
         fetchDashboardData();

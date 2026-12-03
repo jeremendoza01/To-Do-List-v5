@@ -1,4 +1,4 @@
-import { useAuth } from '../auth/AuthProvider'
+import { useAuth } from '../auth/useAuth'
 import { Navigate } from 'react-router-dom'
 import LoadingScreen from '../components/LoadingScreen/LoadingScreen'
 

@@ -1,5 +1,6 @@
 import { HiOutlineHome } from "react-icons/hi";
 import { Link } from "react-router-dom";
+import ThemeToggle from "../ThemeToggle/ThemeToggle";
 import "../Navbar/styles.css";
 
 function NavbarLogin() {
@@ -21,6 +22,7 @@ function NavbarLogin() {
                     </Link>
                 </div>
                 <div className="nav-auth-buttons">
+                    <ThemeToggle />
                     <Link to="/" className="text-register">
                         Volver al Inicio
                     </Link>

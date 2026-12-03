@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "../utils/supabase";
+import { useAuth } from "../auth/useAuth";
+import { fetchUserScope } from "../utils/userScope";
 
 export const useFetchProjects = () => {
+    const { user } = useAuth();
+    const userId = user?._id || user?.id;
     const [state, setState] = useState({
         data: [],
         loading: true,
@@ -11,21 +14,14 @@ export const useFetchProjects = () => {
     const getProjects = useCallback(async () => {
         setState((prev) => ({ ...prev, loading: true, error: null }));
         try {
-            const { data, error } = await supabase
-                .from("projects")
-                .select("*")
-                .order("created_at", { ascending: false });
-
-            if (error) throw error;
-
-            const normalized = (data || []).map((proj) => ({
-                ...proj,
-                _id: proj.id,
-                members: proj.members || [],
-            }));
+            const { projects } = await fetchUserScope(userId);
 
             setState({
-                data: normalized,
+                data: projects.map((proj) => ({
+                    ...proj,
+                    _id: proj.id,
+                    members: proj.members || [],
+                })),
                 loading: false,
                 error: null,
             });
@@ -37,7 +33,7 @@ export const useFetchProjects = () => {
                 error: error.message,
             });
         }
-    }, []);
+    }, [userId]);
 
     useEffect(() => {
         getProjects();

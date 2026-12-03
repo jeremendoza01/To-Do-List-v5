@@ -10,24 +10,24 @@
     align-items: center;
     padding: 14px 16px;
     margin: 10px 0;
-    background-color: #ffffff;
+    background-color: var(--card-bg);
     border: 1px solid var(--border-color);
     border-radius: 10px;
     transition: all 0.2s ease;
 }
 
 .task-item:hover {
-    background-color: #f8fafc;
+    background-color: var(--surface-subtle);
     border-color: var(--primary);
 }
 
 .task-item.task-done {
-    background-color: #f8fafc;
+    background-color: var(--surface-subtle);
 }
 
 .task-item.task-done .task-name {
     text-decoration: line-through;
-    color: #94a3b8;
+    color: var(--text-faint);
 }
 
 .div-name-description {
@@ -83,7 +83,7 @@
 
 .button-edit {
     background-color: var(--primary-light);
-    color: var(--primary-dark);
+    color: var(--primary-text);
 }
 
 .button-edit:hover {
@@ -97,7 +97,7 @@
 }
 
 .button-delete:hover {
-    background-color: #fecaca;
+    background-color: var(--danger-hover);
 }
 
 @media (max-width: 530px) {

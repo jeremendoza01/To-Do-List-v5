@@ -6,7 +6,7 @@ import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
 import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
 import { useFetchEpicsById } from "../hooks/hookEpicsById";
 import { useFetchStoriesEpic } from "../hooks/hookStoriesEpic";
-import { useAuth } from "../auth/AuthProvider";
+import { useAuth } from "../auth/useAuth";
 import { supabase } from "../utils/supabase";
 
 export const Epic = () => {

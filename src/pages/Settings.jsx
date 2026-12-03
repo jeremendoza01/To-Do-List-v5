@@ -1,11 +1,14 @@
 import { useState } from "react";
+import { HiOutlineMoon, HiOutlineSun } from "react-icons/hi";
 import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
-import { useAuth } from "../auth/AuthProvider";
+import { useAuth } from "../auth/useAuth";
+import { useTheme } from "../theme/useTheme";
 import { supabase } from "../utils/supabase";
 import "./styles/styles-Settings.css";
 
 function Settings() {
     const { logout, user } = useAuth();
+    const { isDark, toggleTheme } = useTheme();
 
     const fullName = user?.name?.first
         ? `${user.name.first} ${user.name.last || ""}`.trim()
@@ -150,6 +153,25 @@ function Settings() {
                                 </div>
                             </>
                         )}
+                    </div>
+
+                    <div className="appearance-card">
+                        <div className="appearance-info">
+                            <h3 className="appearance-title">Apariencia</h3>
+                            <p className="appearance-desc">
+                                {isDark
+                                    ? "Modo noche activado para reducir el brillo en pantalla."
+                                    : "Modo claro activado. Podés cambiar al modo noche cuando quieras."}
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            className="theme-switch-btn"
+                            onClick={toggleTheme}
+                        >
+                            {isDark ? <HiOutlineSun /> : <HiOutlineMoon />}
+                            <span>{isDark ? "Cambiar a Modo Claro" : "Activar Modo Noche"}</span>
+                        </button>
                     </div>
                 </div>
             </div>

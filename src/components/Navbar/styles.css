@@ -1,6 +1,6 @@
 /* Estilos unificados de barra de navegación superior y menú lateral */
 .top-navbar {
-    background-color: #1e293b;
+    background-color: var(--header-bg);
     color: #ffffff;
     height: 64px;
     padding: 0 24px;
@@ -9,7 +9,8 @@
     position: sticky;
     top: 0;
     z-index: 900;
-    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.16);
+    border-bottom: 1px solid var(--header-border);
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.2);
     font-family: "Poppins", "Noto Sans", sans-serif;
 }
 
@@ -149,6 +150,7 @@
 .top-navbar-right {
     display: flex;
     align-items: center;
+    gap: 10px;
 }
 
 .navbar-user-pill {
@@ -200,7 +202,7 @@
     left: -290px;
     width: 280px;
     height: 100vh;
-    background-color: #0f172a;
+    background-color: var(--sidebar-bg);
     color: #ffffff;
     z-index: 1000;
     display: flex;

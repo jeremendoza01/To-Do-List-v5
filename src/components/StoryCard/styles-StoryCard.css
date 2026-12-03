@@ -5,7 +5,7 @@
 }
 
 .story-card {
-    background-color: #ffffff;
+    background-color: var(--card-bg);
     border: 1px solid var(--border-color);
     border-left: 5px solid var(--primary);
     border-radius: 12px;
@@ -15,12 +15,12 @@
     flex-direction: column;
     justify-content: space-between;
     transition: all 0.2s ease;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    box-shadow: var(--shadow-sm);
     cursor: pointer;
 }
 
 .story-card:hover {
-    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.1);
+    box-shadow: var(--shadow-md);
     transform: translateY(-4px);
     border-color: var(--primary);
 }
@@ -40,7 +40,7 @@
     font-size: 0.76rem;
     font-weight: 700;
     background-color: var(--primary-light);
-    color: var(--primary-dark);
+    color: var(--primary-text);
     padding: 4px 10px;
     border-radius: 999px;
 }
@@ -65,7 +65,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-top: 1px solid #f1f5f9;
+    border-top: 1px solid var(--border-color);
     padding-top: 10px;
 }
 

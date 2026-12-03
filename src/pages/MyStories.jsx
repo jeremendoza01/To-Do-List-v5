@@ -4,8 +4,9 @@ import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
 import "../pages/styles/styles-MyStories.css";
 import { StoryCard } from "../components/StoryCard/StoryCard";
 import { useFetchStories } from "../hooks/hookStories";
-import { useAuth } from "../auth/AuthProvider";
+import { useAuth } from "../auth/useAuth";
 import { supabase } from "../utils/supabase";
+import { fetchUserScope } from "../utils/userScope";
 
 export const MyStories = () => {
     const { user } = useAuth();
@@ -22,16 +23,13 @@ export const MyStories = () => {
     const [submitting, setSubmitting] = useState(false);
 
     useEffect(() => {
-        supabase
-            .from("epics")
-            .select("*")
-            .order("created_at", { ascending: false })
-            .then(({ data }) => {
-                const list = data || [];
+        fetchUserScope(user?._id || user?.id, { epics: true })
+            .then(({ epics: list }) => {
                 setEpics(list);
                 if (list.length > 0) setSelectedEpicId(list[0].id);
-            });
-    }, []);
+            })
+            .catch((err) => console.error("Error al cargar épicas:", err));
+    }, [user]);
 
     const handleCreateStory = async (e) => {
         e.preventDefault();

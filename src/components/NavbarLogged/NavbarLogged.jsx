@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { HiMenu, HiOutlineX, HiArrowLeft } from "react-icons/hi";
-import { useAuth } from "../../auth/AuthProvider";
+import { useAuth } from "../../auth/useAuth";
+import ThemeToggle from "../ThemeToggle/ThemeToggle";
 import "../Navbar/styles.css";
 
 function NavbarLogged() {
@@ -89,8 +90,9 @@ function NavbarLogged() {
                         </Link>
                     </nav>
 
-                    {/* Derecha: acceso directo al perfil del usuario */}
+                    {/* Derecha: selector de tema y acceso directo al perfil del usuario */}
                     <div className="top-navbar-right">
+                        <ThemeToggle />
                         <Link
                             to="/settings"
                             className={`navbar-user-pill ${isActive("/settings") ? "active" : ""}`}

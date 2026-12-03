@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "../utils/supabase";
+import { useAuth } from "../auth/useAuth";
+import { fetchUserScope } from "../utils/userScope";
 
 export const useFetchStories = () => {
+    const { user } = useAuth();
+    const userId = user?._id || user?.id;
     const [state, setState] = useState({
         data: [],
         loading: true,
@@ -10,26 +13,22 @@ export const useFetchStories = () => {
     const fetchStories = useCallback(async () => {
         setState((prev) => ({ ...prev, loading: true }));
         try {
-            const { data, error } = await supabase
-                .from("stories")
-                .select("*")
-                .order("created", { ascending: false });
+            const { stories } = await fetchUserScope(userId, { stories: true });
 
-            if (error) throw error;
-
-            const normalized = (data || []).map((story) => ({
-                ...story,
-                _id: story.id,
-                epic: story.epic_id,
-                assignedTo: story.assigned_to || [],
-            }));
-
-            setState({ data: normalized, loading: false });
+            setState({
+                data: stories.map((story) => ({
+                    ...story,
+                    _id: story.id,
+                    epic: story.epic_id,
+                    assignedTo: story.assigned_to || [],
+                })),
+                loading: false,
+            });
         } catch (err) {
             console.error("Error en fetchStories:", err);
             setState({ data: [], loading: false });
         }
-    }, []);
+    }, [userId]);
 
     useEffect(() => {
         fetchStories();

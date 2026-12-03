@@ -5,7 +5,7 @@
 }
 
 .card-project {
-    background-color: #ffffff;
+    background-color: var(--card-bg);
     border: 1px solid var(--border-color);
     border-left: 5px solid var(--primary);
     padding: 22px;
@@ -14,13 +14,13 @@
     flex-direction: column;
     justify-content: space-between;
     min-height: 170px;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    box-shadow: var(--shadow-sm);
     transition: all 0.2s ease;
 }
 
 .card-project:hover {
     transform: translateY(-4px);
-    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.1);
+    box-shadow: var(--shadow-md);
     border-color: var(--primary);
 }
 

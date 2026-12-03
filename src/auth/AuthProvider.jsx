@@ -1,14 +1,6 @@
-import { useContext, createContext, useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { supabase } from "../utils/supabase";
-
-const AuthContext = createContext({
-    isAuthenticated: false,
-    isLoading: false,
-    login: async () => { },
-    register: async () => { },
-    logout: () => { },
-    user: null
-});
+import { AuthContext } from "./useAuth";
 
 export const AuthProvider = ({ children }) => {
     const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -136,4 +128,3 @@ export const AuthProvider = ({ children }) => {
     );
 };
 
-export const useAuth = () => useContext(AuthContext);

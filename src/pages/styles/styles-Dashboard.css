@@ -85,9 +85,9 @@
 }
 
 .dashboard-toast {
-    background-color: #dcfce7;
-    color: #166534;
-    border: 1px solid #86efac;
+    background-color: var(--success-bg);
+    color: var(--success-text);
+    border: 1px solid var(--success-border);
     padding: 12px 18px;
     border-radius: 10px;
     margin-bottom: 20px;
@@ -103,12 +103,12 @@
 }
 
 .kpi-card {
-    background: #ffffff;
+    background: var(--card-bg);
     border-radius: 12px;
     padding: 20px 22px;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    box-shadow: var(--shadow-sm);
     border: 1px solid var(--border-color);
-    border-left: 5px solid #17a2b8;
+    border-left: 5px solid var(--primary);
     display: flex;
     flex-direction: column;
 }
@@ -150,11 +150,11 @@
 
 /* Barra de progreso */
 .dashboard-progress-card {
-    background: #ffffff;
+    background: var(--card-bg);
     border: 1px solid var(--border-color);
     border-radius: 12px;
     padding: 18px 24px;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    box-shadow: var(--shadow-sm);
     margin-bottom: 24px;
 }
 
@@ -171,14 +171,14 @@
 .progress-bar-bg {
     width: 100%;
     height: 12px;
-    background-color: #e2e8f0;
+    background-color: var(--border-color);
     border-radius: 999px;
     overflow: hidden;
 }
 
 .progress-bar-fill {
     height: 100%;
-    background: linear-gradient(90deg, #17a2b8, #38a169);
+    background: linear-gradient(90deg, var(--primary), #38a169);
     border-radius: 999px;
     transition: width 0.4s ease;
 }
@@ -198,11 +198,11 @@
 }
 
 .dashboard-panel {
-    background: #ffffff;
+    background: var(--card-bg);
     border: 1px solid var(--border-color);
     border-radius: 12px;
     padding: 24px;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    box-shadow: var(--shadow-sm);
     transition: padding 0.2s ease;
 }
 
@@ -243,7 +243,7 @@
 .task-count-badge {
     font-size: 0.8rem;
     font-weight: 600;
-    color: var(--primary-dark);
+    color: var(--primary-text);
     background-color: var(--primary-light);
     padding: 4px 10px;
     border-radius: 999px;
@@ -253,7 +253,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background-color: #f8fafc;
+    background-color: var(--surface-subtle);
     border: 1px solid var(--border-color);
     color: var(--text-main);
     padding: 7px 14px;
@@ -267,7 +267,7 @@
 .collapse-toggle-btn:hover {
     background-color: var(--primary-light);
     border-color: var(--primary);
-    color: var(--primary-dark);
+    color: var(--primary-text);
 }
 
 .collapsible-panel-body {
@@ -303,7 +303,7 @@
 
 .filter-btn {
     border: 1px solid var(--border-color);
-    background: #f8fafc;
+    background: var(--surface-subtle);
     color: var(--text-muted);
     padding: 6px 12px;
     border-radius: 6px;
@@ -340,16 +340,16 @@
 }
 
 .dashboard-task-item:hover {
-    background-color: #f8fafc;
+    background-color: var(--surface-subtle);
 }
 
 .dashboard-task-item.is-done {
-    background-color: #f8fafc;
+    background-color: var(--surface-subtle);
 }
 
 .dashboard-task-item.is-done .task-title {
     text-decoration: line-through;
-    color: #94a3b8;
+    color: var(--text-faint);
 }
 
 .task-check-label {
@@ -393,7 +393,7 @@
     margin-top: 6px;
     font-size: 0.76rem;
     font-weight: 600;
-    color: var(--primary-dark);
+    color: var(--primary-text);
     background-color: var(--primary-light);
     padding: 2px 8px;
     border-radius: 4px;
@@ -418,7 +418,7 @@
 }
 
 .task-delete-btn:hover {
-    background-color: #fecaca;
+    background-color: var(--danger-hover);
 }
 
 /* Proyectos y Accesos Rápidos */
@@ -434,7 +434,7 @@
     gap: 12px;
     padding: 12px 14px;
     border-radius: 10px;
-    background: #f8fafc;
+    background: var(--surface-subtle);
     border: 1px solid var(--border-color);
     margin-bottom: 10px;
     text-align: left;
@@ -445,7 +445,7 @@
 
 .dashboard-project-item:hover {
     border-color: var(--primary);
-    background-color: #f0fdfa;
+    background-color: var(--primary-hover-bg);
     transform: translateY(-2px);
 }
 
@@ -492,7 +492,7 @@
 
 .quick-link-card:hover {
     border-color: var(--primary);
-    background-color: #f0fdfa;
+    background-color: var(--primary-hover-bg);
     transform: translateY(-2px);
 }
 
