@@ -5,6 +5,7 @@ export const AuthContext = createContext({
     isLoading: false,
     login: async () => { },
     register: async () => { },
+    updateProfile: async () => { },
     logout: () => { },
     user: null,
 });

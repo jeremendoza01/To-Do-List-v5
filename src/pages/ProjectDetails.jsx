@@ -162,7 +162,7 @@ const ProjectDetails = () => {
                         <div className="project-epics">
                             <h3 className="h3-epicas">Épicas del Proyecto ({epics?.length || 0})</h3>
                             {loadingEpics ? (
-                                <p>Cargando épicas...</p>
+                                <LoadingScreen inline message="Cargando épicas..." />
                             ) : epics && epics.length > 0 ? (
                                 <div className="epics-grid">
                                     {epics.map((epic) => (

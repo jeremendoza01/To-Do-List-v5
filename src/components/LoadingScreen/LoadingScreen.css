@@ -10,6 +10,14 @@
     font-family: "Poppins", "Noto Sans", sans-serif;
 }
 
+.loading-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: rgba(15, 23, 42, 0.88);
+    backdrop-filter: blur(6px);
+}
+
 .loading-inline-container {
     display: flex;
     justify-content: center;

@@ -6,6 +6,7 @@ import "./styles/styles-MyProjects.css";
 import { useFetchProjects } from "../hooks/hookMyProjects";
 import { useAuth } from "../auth/useAuth";
 import { supabase } from "../utils/supabase";
+import { createSampleProject } from "../utils/sampleData";
 
 export const MyProjects = () => {
     const { user } = useAuth();
@@ -51,6 +52,18 @@ export const MyProjects = () => {
             refetch();
         }
         setSubmitting(false);
+    };
+
+    const handleLoadSample = async () => {
+        setSubmitting(true);
+        try {
+            await createSampleProject(user);
+            refetch();
+        } catch (err) {
+            console.error("Error al cargar el proyecto de ejemplo:", err);
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     return (
@@ -134,13 +147,23 @@ export const MyProjects = () => {
                 ) : (
                     <div className="empty-state-card">
                         <p>No hay proyectos registrados todavía.</p>
-                        <button
-                            type="button"
-                            className="btn-primary"
-                            onClick={() => setShowForm(true)}
-                        >
-                            Crear mi primer proyecto
-                        </button>
+                        <div className="form-actions-row" style={{ justifyContent: "center" }}>
+                            <button
+                                type="button"
+                                className="btn-primary"
+                                onClick={() => setShowForm(true)}
+                            >
+                                Crear mi primer proyecto
+                            </button>
+                            <button
+                                type="button"
+                                className="btn-outline"
+                                onClick={handleLoadSample}
+                                disabled={submitting}
+                            >
+                                {submitting ? "Cargando..." : "Cargar proyecto de ejemplo"}
+                            </button>
+                        </div>
                     </div>
                 )}
             </div>

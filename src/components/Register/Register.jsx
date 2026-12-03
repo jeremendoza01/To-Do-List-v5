@@ -2,7 +2,9 @@ import '../Login/stylesLogin.css';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth';
+import { USERNAME_PATTERN } from '../../auth/authConfig';
 import NavbarLogin from '../NavbarLogin/NavbarLogin';
+import LoadingScreen from '../LoadingScreen/LoadingScreen';
 
 const Register = () => {
     const { register } = useAuth();
@@ -15,13 +17,19 @@ const Register = () => {
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [error, setError] = useState('');
+    const [submitting, setSubmitting] = useState(false);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
 
-        if (password.length < 4) {
-            setError('La contraseña debe tener al menos 4 caracteres.');
+        if (!USERNAME_PATTERN.test(username.trim().toLowerCase())) {
+            setError('El usuario debe tener entre 3 y 30 caracteres (letras, números, punto, guion o guion bajo).');
+            return;
+        }
+
+        if (password.length < 6) {
+            setError('La contraseña debe tener al menos 6 caracteres.');
             return;
         }
 
@@ -30,16 +38,20 @@ const Register = () => {
             return;
         }
 
+        setSubmitting(true);
         try {
             await register({ firstName, lastName, username, email, password });
             navigate('/home');
         } catch (err) {
             setError(err.message || 'Error al registrar la cuenta.');
+        } finally {
+            setSubmitting(false);
         }
     };
 
     return (
         <>
+            {submitting && <LoadingScreen overlay message="Creando tu cuenta..." />}
             <NavbarLogin />
             <div className="div-login">
                 <form className="form form-register" onSubmit={handleSubmit}>
@@ -76,27 +88,27 @@ const Register = () => {
                         <input
                             className="input"
                             type="text"
+                            autoComplete="username"
                             placeholder="Ej. juanperez"
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
                             required
                         />
 
-                        <label>Correo Electrónico</label>
+                        <label>Correo Electrónico (opcional)</label>
                         <input
                             className="input"
-                            type="email"
-                            placeholder="juan@ejemplo.com"
+                            type="text"
+                            placeholder="Opcional — ej. juan@ejemplo.com"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            required
                         />
 
                         <label>Contraseña</label>
                         <input
                             className="input"
                             type="password"
-                            placeholder="Mínimo 4 caracteres"
+                            placeholder="Mínimo 6 caracteres"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             required
@@ -113,8 +125,8 @@ const Register = () => {
                         />
                     </div>
 
-                    <button className="button-submit" type="submit">
-                        Registrarse
+                    <button className="button-submit" type="submit" disabled={submitting}>
+                        {submitting ? 'Registrando...' : 'Registrarse'}
                     </button>
 
                     <p className="auth-switch-text">

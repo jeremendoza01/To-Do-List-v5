@@ -1,14 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../utils/supabase";
+import { useAuth } from "../auth/useAuth";
+import { canAccessProject } from "../utils/userScope";
 
 export const useFetchProjectsById = (projectId) => {
+    const { user } = useAuth();
+    const userId = user?._id || user?.id;
     const [state, setState] = useState({
         data: null,
         loading: true,
     });
 
     const fetchProject = useCallback(async () => {
-        if (!projectId) {
+        if (!projectId || !userId) {
             setState({ data: null, loading: false });
             return;
         }
@@ -21,7 +25,7 @@ export const useFetchProjectsById = (projectId) => {
                 .eq("id", projectId)
                 .maybeSingle();
 
-            if (error || !data) {
+            if (error || !data || !canAccessProject(data, userId)) {
                 setState({ data: null, loading: false });
                 return;
             }
@@ -37,7 +41,7 @@ export const useFetchProjectsById = (projectId) => {
         } catch {
             setState({ data: null, loading: false });
         }
-    }, [projectId]);
+    }, [projectId, userId]);
 
     useEffect(() => {
         fetchProject();

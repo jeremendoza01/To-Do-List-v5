@@ -3,11 +3,10 @@ import { HiOutlineMoon, HiOutlineSun } from "react-icons/hi";
 import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
 import { useAuth } from "../auth/useAuth";
 import { useTheme } from "../theme/useTheme";
-import { supabase } from "../utils/supabase";
 import "./styles/styles-Settings.css";
 
 function Settings() {
-    const { logout, user } = useAuth();
+    const { logout, updateProfile, user } = useAuth();
     const { isDark, toggleTheme } = useTheme();
 
     const fullName = user?.name?.first
@@ -26,25 +25,13 @@ function Settings() {
 
     const handleSaveProfile = async (e) => {
         e.preventDefault();
-        if (user?.id) {
-            await supabase
-                .from("users")
-                .update({
-                    first_name: firstName.trim(),
-                    last_name: lastName.trim(),
-                })
-                .eq("id", user.id);
+        try {
+            await updateProfile({ firstName, lastName });
+            setEditing(false);
+            setSavedMsg("Perfil actualizado correctamente.");
+        } catch {
+            setSavedMsg("No se pudo actualizar el perfil.");
         }
-        const updatedUser = {
-            ...user,
-            name: {
-                first: firstName.trim(),
-                last: lastName.trim(),
-            },
-        };
-        localStorage.setItem("user", JSON.stringify(updatedUser));
-        setEditing(false);
-        setSavedMsg("Perfil actualizado. Los cambios se reflejarán al recargar.");
         setTimeout(() => setSavedMsg(""), 3500);
     };
 
@@ -57,7 +44,7 @@ function Settings() {
     return (
         <>
             <NavbarLogged />
-            <div className="page-container">
+            <div className="page-container settings-page">
                 <div className="page-header-card">
                     <div>
                         <h1 className="page-title">Mi Perfil y Configuración</h1>

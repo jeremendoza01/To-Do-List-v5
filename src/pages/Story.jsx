@@ -323,7 +323,7 @@ export const Story = () => {
                             )}
 
                             {loadingTasks ? (
-                                <p>Cargando tareas...</p>
+                                <LoadingScreen inline message="Cargando tareas..." />
                             ) : tasks && tasks.length > 0 ? (
                                 <TaskList
                                     tasks={tasks}

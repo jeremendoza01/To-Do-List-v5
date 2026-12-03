@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import NavbarLogin from "../NavbarLogin/NavbarLogin";
+import LoadingScreen from "../LoadingScreen/LoadingScreen";
 
 const Login = () => {
     const { login } = useAuth();
@@ -17,8 +18,8 @@ const Login = () => {
         setSubmitting(true);
         try {
             await login(username, password);
-        } catch {
-            setError("Credenciales incorrectas. Verifica tu usuario y contraseña.");
+        } catch (err) {
+            setError(err.message || "Credenciales incorrectas. Verifica tu usuario y contraseña.");
         } finally {
             setSubmitting(false);
         }
@@ -26,6 +27,7 @@ const Login = () => {
 
     return (
         <>
+            {submitting && <LoadingScreen overlay message="Iniciando sesión..." />}
             <NavbarLogin />
             <div className="div-login">
                 <form className="form" onSubmit={handleSubmit}>
@@ -36,11 +38,12 @@ const Login = () => {
                     {error && <p className="error">{error}</p>}
 
                     <div className="div-usuario">
-                        <label>Usuario o Correo Electrónico</label>
+                        <label>Nombre de Usuario</label>
                         <input
                             className="input"
                             type="text"
-                            placeholder="Ej. juanperez o juan@ejemplo.com"
+                            autoComplete="username"
+                            placeholder="Ej. jeremendoza01"
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
                             required

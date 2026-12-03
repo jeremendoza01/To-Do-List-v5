@@ -70,27 +70,30 @@ export const Epic = () => {
                     <span>/</span>
                     <span className="current">{epic?.name || "Épica"}</span>
                 </nav>
-                <div className="div-epic">
-                    <div>
-                        <span className="badge-label">Épica</span>
-                        {loadingEpics && <p>Cargando detalles de la épica...</p>}
-                        {epic && (
-                            <div className="div-name-epic">
-                                <h1 className="h2-descripcion">
-                                    {epic.icon || "📌"} {epic.name}
-                                </h1>
-                                <p>{epic.description}</p>
-                            </div>
-                        )}
+                {loadingEpics ? (
+                    <LoadingScreen inline message="Cargando detalles de la épica..." />
+                ) : (
+                    <div className="div-epic">
+                        <div>
+                            <span className="badge-label">Épica</span>
+                            {epic && (
+                                <div className="div-name-epic">
+                                    <h1 className="h2-descripcion">
+                                        {epic.icon || "📌"} {epic.name}
+                                    </h1>
+                                    <p>{epic.description}</p>
+                                </div>
+                            )}
+                        </div>
+                        <button
+                            type="button"
+                            className="btn-primary"
+                            onClick={() => setShowStoryForm(!showStoryForm)}
+                        >
+                            {showStoryForm ? "Cancelar" : "+ Nueva Historia"}
+                        </button>
                     </div>
-                    <button
-                        type="button"
-                        className="btn-primary"
-                        onClick={() => setShowStoryForm(!showStoryForm)}
-                    >
-                        {showStoryForm ? "Cancelar" : "+ Nueva Historia"}
-                    </button>
-                </div>
+                )}
 
                 {showStoryForm && (
                     <form className="creation-card-form" onSubmit={handleCreateStory}>

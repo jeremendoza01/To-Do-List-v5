@@ -62,8 +62,15 @@ export const Dashboard = () => {
         }
     };
 
-    if (isLoading) {
-        return <LoadingScreen message="Preparando tu panel..." />;
+    if (isLoading || loadingData) {
+        return (
+            <>
+                <NavbarLogged />
+                <div className="dashboard-wrapper">
+                    <LoadingScreen inline message="Preparando tu panel..." />
+                </div>
+            </>
+        );
     }
 
     const displayName = user?.name?.first
@@ -219,9 +226,7 @@ export const Dashboard = () => {
                                     </div>
                                 </div>
 
-                                {loadingData ? (
-                                    <LoadingScreen inline message="Cargando tablero de tareas..." />
-                                ) : filteredTasks.length > 0 ? (
+                                {filteredTasks.length > 0 ? (
                                     <ul className="dashboard-task-list">
                                         {filteredTasks.map((task) => {
                                             const parentStory = stories.find(
@@ -290,9 +295,7 @@ export const Dashboard = () => {
                                     Ver todos →
                                 </Link>
                             </div>
-                            {loadingData ? (
-                                <LoadingScreen inline message="Cargando proyectos..." />
-                            ) : projects.length > 0 ? (
+                            {projects.length > 0 ? (
                                 <ul className="dashboard-project-list">
                                     {projects.slice(0, 4).map((proj) => (
                                         <li key={proj.id}>
