@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
 import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
@@ -7,6 +7,7 @@ import { useFetchUsersById } from "../hooks/hookUsersById";
 import { useFetchTasksStory } from "../hooks/hookTasksStory";
 import { useRealtimeEvent } from "../realtime/useRealtime";
 import { TaskList } from "../components/Task/TaskList";
+import { TaskModal } from "../components/Task/TaskModal";
 import { apiClient } from "../services/apiClient";
 import { getStoryStatusMeta } from "../utils/statusHelpers";
 import "./styles/styles-Story.css";
@@ -33,10 +34,11 @@ export const Story = () => {
     const { data: tasks, loading: loadingTasks, refetch } = useFetchTasksStory(storyId);
 
     const [selectedTask, setSelectedTask] = useState(null);
-    const [showAddTaskForm, setShowAddTaskForm] = useState(false);
+    const [taskModalMode, setTaskModalMode] = useState(null);
     const [newTaskName, setNewTaskName] = useState("");
     const [newTaskDescription, setNewTaskDescription] = useState("");
-    const [showEditTaskForm, setShowEditTaskForm] = useState(false);
+    const [taskSubmitting, setTaskSubmitting] = useState(false);
+    const [taskModalError, setTaskModalError] = useState("");
 
     const [showEditStoryForm, setShowEditStoryForm] = useState(false);
     const [editStoryName, setEditStoryName] = useState("");
@@ -146,63 +148,72 @@ export const Story = () => {
         }
     };
 
+    const handleCloseTaskModal = useCallback(() => {
+        setTaskModalMode(null);
+        setSelectedTask(null);
+        setNewTaskName("");
+        setNewTaskDescription("");
+        setTaskModalError("");
+    }, []);
+
     const handleAddTask = async (e) => {
         e.preventDefault();
         if (!storyId || !newTaskName.trim()) return;
-        setActionError("");
+        setTaskSubmitting(true);
+        setTaskModalError("");
 
         try {
             await apiClient.post(`/stories/${storyId}/tasks`, {
                 name: newTaskName.trim(),
-                description: newTaskDescription.trim(),
+                description: (newTaskDescription || "").trim(),
                 done: false,
             });
 
-            setShowAddTaskForm(false);
-            setNewTaskName("");
-            setNewTaskDescription("");
+            handleCloseTaskModal();
             refetch({ silent: true });
         } catch (err) {
             console.error("Error al agregar la tarea:", err);
-            setActionError(err.message || "No se pudo agregar la tarea.");
+            setTaskModalError(err.message || "No se pudo agregar la tarea.");
+        } finally {
+            setTaskSubmitting(false);
         }
     };
 
     const handleOpenAddTask = () => {
-        setShowEditTaskForm(false);
         setSelectedTask(null);
         setNewTaskName("");
         setNewTaskDescription("");
-        setShowAddTaskForm(true);
+        setTaskModalError("");
+        setTaskModalMode("create");
     };
 
     const handleEditTask = (task) => {
-        setShowAddTaskForm(false);
         setSelectedTask(task);
-        setNewTaskName(task.name);
-        setNewTaskDescription(task.description);
-        setShowEditTaskForm(true);
+        setNewTaskName(task.name || "");
+        setNewTaskDescription(task.description || "");
+        setTaskModalError("");
+        setTaskModalMode("edit");
     };
 
     const handleUpdateTask = async (e) => {
         e.preventDefault();
-        if (!selectedTask) return;
-        setActionError("");
+        if (!selectedTask || !newTaskName.trim()) return;
+        setTaskSubmitting(true);
+        setTaskModalError("");
 
         try {
             await apiClient.patch(`/tasks/${selectedTask._id}`, {
                 name: newTaskName.trim(),
-                description: newTaskDescription.trim(),
+                description: (newTaskDescription || "").trim(),
             });
 
-            setShowEditTaskForm(false);
-            setSelectedTask(null);
-            setNewTaskName("");
-            setNewTaskDescription("");
+            handleCloseTaskModal();
             refetch({ silent: true });
         } catch (err) {
             console.error("Error al actualizar la tarea:", err);
-            setActionError(err.message || "No se pudo actualizar la tarea.");
+            setTaskModalError(err.message || "No se pudo actualizar la tarea.");
+        } finally {
+            setTaskSubmitting(false);
         }
     };
 
@@ -439,82 +450,18 @@ export const Story = () => {
                                 </button>
                             </div>
 
-                            {/* FORM AGREGAR TAREA */}
-                            {showAddTaskForm && (
-                                <form onSubmit={handleAddTask} className="form-add-task">
-                                    <h3 className="h3-addtask">Agregar Nueva Tarea</h3>
-                                    <input
-                                        className="input-addtask"
-                                        type="text"
-                                        placeholder="Nombre de la tarea"
-                                        value={newTaskName || ""}
-                                        onChange={(e) => setNewTaskName(e.target.value)}
-                                        required
-                                    />
-                                    <input
-                                        className="description-addtask"
-                                        placeholder="Descripción de la tarea"
-                                        value={newTaskDescription || ""}
-                                        onChange={(e) => setNewTaskDescription(e.target.value)}
-                                        required
-                                    />
-                                    <div className="div-btn-add-task">
-                                        <button type="submit" className="button-submit-task">
-                                            Guardar
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setShowAddTaskForm(false);
-                                                setNewTaskName("");
-                                                setNewTaskDescription("");
-                                            }}
-                                            className="button-cancel-task"
-                                        >
-                                            Cancelar
-                                        </button>
-                                    </div>
-                                </form>
-                            )}
-
-                            {/* EDITAR TAREA */}
-                            {showEditTaskForm && (
-                                <form onSubmit={handleUpdateTask} className="form-edit-task">
-                                    <h3 className="h3-edittask">Editar Tarea</h3>
-                                    <input
-                                        className="input-edittask"
-                                        type="text"
-                                        placeholder="Nombre de la tarea"
-                                        value={newTaskName || ""}
-                                        onChange={(e) => setNewTaskName(e.target.value)}
-                                        required
-                                    />
-                                    <input
-                                        className="description-edittask"
-                                        placeholder="Descripción de la tarea"
-                                        value={newTaskDescription || ""}
-                                        onChange={(e) => setNewTaskDescription(e.target.value)}
-                                        required
-                                    />
-                                    <div className="div-btn-edit-task">
-                                        <button type="submit" className="button-submit-edit-task">
-                                            Guardar Cambios
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setShowEditTaskForm(false);
-                                                setSelectedTask(null);
-                                                setNewTaskName("");
-                                                setNewTaskDescription("");
-                                            }}
-                                            className="button-cancel-edit-task"
-                                        >
-                                            Cancelar
-                                        </button>
-                                    </div>
-                                </form>
-                            )}
+                            <TaskModal
+                                isOpen={Boolean(taskModalMode)}
+                                mode={taskModalMode || "create"}
+                                name={newTaskName}
+                                description={newTaskDescription}
+                                onNameChange={setNewTaskName}
+                                onDescriptionChange={setNewTaskDescription}
+                                onSubmit={taskModalMode === "edit" ? handleUpdateTask : handleAddTask}
+                                onClose={handleCloseTaskModal}
+                                submitting={taskSubmitting}
+                                error={taskModalError}
+                            />
 
                             {loadingTasks ? (
                                 <LoadingScreen inline message="Cargando tareas..." />
