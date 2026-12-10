@@ -70,18 +70,24 @@ function Settings() {
                             <form className="profile-edit-form" onSubmit={handleSaveProfile}>
                                 <div className="form-row-grid">
                                     <div className="form-field">
-                                        <label>Nombre</label>
+                                        <label htmlFor="settings-first-name">Nombre</label>
                                         <input
+                                            id="settings-first-name"
+                                            name="firstName"
                                             type="text"
+                                            autoComplete="given-name"
                                             value={firstName}
                                             onChange={(e) => setFirstName(e.target.value)}
                                             required
                                         />
                                     </div>
                                     <div className="form-field">
-                                        <label>Apellido</label>
+                                        <label htmlFor="settings-last-name">Apellido</label>
                                         <input
+                                            id="settings-last-name"
+                                            name="lastName"
                                             type="text"
+                                            autoComplete="family-name"
                                             value={lastName}
                                             onChange={(e) => setLastName(e.target.value)}
                                             required

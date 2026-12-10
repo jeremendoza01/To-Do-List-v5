@@ -156,3 +156,44 @@ CREATE INDEX IF NOT EXISTS idx_tasks_story_id
     ON public.tasks (story_id);
 CREATE INDEX IF NOT EXISTS idx_tasks_story_done
     ON public.tasks (story_id, done);
+
+-- 7. Endurecimiento de seguridad para Supabase (0 alertas en Security Advisor)
+--    Como ahora la base solo se accede desde el backend Node/Express vía `pg`
+--    (rol `postgres`), cerramos el acceso público de la Data API (PostgREST)
+--    activando RLS sin políticas públicas y revocando permisos a `anon`/`authenticated`.
+DO $$
+DECLARE
+    r RECORD;
+BEGIN
+    -- Quitar trigger/función legados de Supabase Auth si quedaron de la versión anterior
+    IF to_regclass('auth.users') IS NOT NULL THEN
+        DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+    END IF;
+    DROP FUNCTION IF EXISTS public.handle_new_user();
+
+    -- Limpiar políticas RLS legadas en las tablas de public
+    FOR r IN
+        SELECT schemaname, tablename, policyname
+          FROM pg_policies
+         WHERE schemaname = 'public'
+           AND tablename IN ('users', 'refresh_tokens', 'projects', 'epics', 'stories', 'tasks')
+    LOOP
+        EXECUTE format('DROP POLICY IF EXISTS %I ON %I.%I;', r.policyname, r.schemaname, r.tablename);
+    END LOOP;
+
+    -- Activar RLS en las 6 tablas para evitar exposición accidental vía PostgREST
+    ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE public.refresh_tokens ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE public.projects ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE public.epics ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE public.stories ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE public.tasks ENABLE ROW LEVEL SECURITY;
+
+    -- Revocar permisos directos de los roles públicos de Supabase (si existen)
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+        REVOKE ALL ON public.users, public.refresh_tokens, public.projects, public.epics, public.stories, public.tasks FROM anon;
+    END IF;
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+        REVOKE ALL ON public.users, public.refresh_tokens, public.projects, public.epics, public.stories, public.tasks FROM authenticated;
+    END IF;
+END $$;

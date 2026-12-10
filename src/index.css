@@ -141,6 +141,8 @@ body {
 }
 
 .btn-primary {
+    display: inline-block;
+    text-decoration: none;
     background-color: var(--primary);
     color: #ffffff;
     border: none;
@@ -151,6 +153,10 @@ body {
     cursor: pointer;
     transition: all 0.2s ease;
     box-shadow: 0 2px 6px rgba(17, 122, 139, 0.25);
+}
+
+.empty-state-card a.btn-primary {
+    margin-top: 10px;
 }
 
 .page-header-card .btn-primary {

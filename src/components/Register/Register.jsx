@@ -108,7 +108,7 @@ const Register = () => {
                             id="register-email"
                             name="email"
                             className="input"
-                            type="text"
+                            type="email"
                             autoComplete="email"
                             placeholder="Opcional — ej. juan@ejemplo.com"
                             value={email}
