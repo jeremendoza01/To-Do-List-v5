@@ -3,10 +3,11 @@ import { createContext, useContext } from "react";
 export const AuthContext = createContext({
     isAuthenticated: false,
     isLoading: false,
-    login: async () => { },
-    register: async () => { },
-    updateProfile: async () => { },
-    logout: () => { },
+    accessToken: null,
+    login: async () => {},
+    register: async () => {},
+    updateProfile: async () => {},
+    logout: async () => {},
     user: null,
 });
 

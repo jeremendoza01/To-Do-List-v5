@@ -1,18 +1,28 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
 import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
 import "../pages/styles/styles-MyStories.css";
 import { StoryCard } from "../components/StoryCard/StoryCard";
 import { useFetchStories } from "../hooks/hookStories";
 import { useAuth } from "../auth/useAuth";
-import { supabase } from "../utils/supabase";
-import { fetchUserScope } from "../utils/userScope";
+import { useRealtimeEvent } from "../realtime/useRealtime";
+import { apiClient } from "../services/apiClient";
+
+const MY_STORIES_EVENTS = [
+    "PROJECT_CREATED",
+    "PROJECT_DELETED",
+    "EPIC_CREATED",
+    "EPIC_UPDATED",
+    "EPIC_DELETED",
+    "STORY_CREATED",
+    "STORY_UPDATED",
+    "STORY_DELETED",
+];
 
 export const MyStories = () => {
-    const { user } = useAuth();
+    const { isAuthenticated } = useAuth();
     const { data: storiesData = [], loading: loadingStories, refetch } = useFetchStories();
 
-    const [viewMode, setViewMode] = useState("all"); // 'all' | 'mine'
     const [showForm, setShowForm] = useState(false);
     const [epics, setEpics] = useState([]);
     const [selectedEpicId, setSelectedEpicId] = useState("");
@@ -21,47 +31,58 @@ export const MyStories = () => {
     const [status, setStatus] = useState("Por hacer");
     const [points, setPoints] = useState(3);
     const [submitting, setSubmitting] = useState(false);
+    const [formError, setFormError] = useState("");
+
+    const fetchEpicsList = useCallback(async () => {
+        if (!isAuthenticated) return;
+        try {
+            const { data = [] } = await apiClient.get("/epics?page=1&limit=100");
+            setEpics(data);
+            setSelectedEpicId((current) => {
+                if (current && data.some((ep) => ep.id === current)) return current;
+                return data[0]?.id || "";
+            });
+        } catch (err) {
+            console.error("Error al cargar épicas:", err);
+        }
+    }, [isAuthenticated]);
 
     useEffect(() => {
-        fetchUserScope(user?._id || user?.id, { epics: true })
-            .then(({ epics: list }) => {
-                setEpics(list);
-                if (list.length > 0) setSelectedEpicId(list[0].id);
-            })
-            .catch((err) => console.error("Error al cargar épicas:", err));
-    }, [user]);
+        fetchEpicsList();
+    }, [fetchEpicsList]);
+
+    useRealtimeEvent(MY_STORIES_EVENTS, (event) => {
+        if (event.type.startsWith("EPIC_") || event.type.startsWith("PROJECT_")) {
+            fetchEpicsList();
+        }
+        refetch({ silent: true });
+    });
 
     const handleCreateStory = async (e) => {
         e.preventDefault();
         if (!name.trim() || !selectedEpicId) return;
         setSubmitting(true);
+        setFormError("");
 
-        const { error } = await supabase.from("stories").insert([
-            {
-                epic_id: selectedEpicId,
+        try {
+            await apiClient.post(`/epics/${selectedEpicId}/stories`, {
                 name: name.trim(),
                 description: description.trim() || "Sin descripción",
                 icon: "📝",
-                owner: user?._id || null,
-                assigned_to: user?._id ? [String(user._id)] : [],
                 status,
                 points: Number(points) || 0,
-            },
-        ]);
+            });
 
-        if (!error) {
             setName("");
             setDescription("");
             setShowForm(false);
-            refetch();
+            refetch({ silent: true });
+        } catch (err) {
+            setFormError(err.message || "No se pudo crear la historia.");
+        } finally {
+            setSubmitting(false);
         }
-        setSubmitting(false);
     };
-
-    const filteredStories =
-        viewMode === "mine"
-            ? storiesData.filter((story) => String(story.owner) === String(user?._id))
-            : storiesData;
 
     return (
         <>
@@ -74,32 +95,19 @@ export const MyStories = () => {
                             Consulta y crea historias de usuario para organizar tus tareas.
                         </p>
                     </div>
-                    <div className="stories-header-actions">
-                        <div className="view-toggle-group">
-                            <button
-                                type="button"
-                                className={`toggle-btn ${viewMode === "all" ? "active" : ""}`}
-                                onClick={() => setViewMode("all")}
-                            >
-                                Todas ({storiesData.length})
-                            </button>
-                            <button
-                                type="button"
-                                className={`toggle-btn ${viewMode === "mine" ? "active" : ""}`}
-                                onClick={() => setViewMode("mine")}
-                            >
-                                Creadas por mí
-                            </button>
-                        </div>
-                        <button
-                            type="button"
-                            className="btn-primary"
-                            onClick={() => setShowForm(!showForm)}
-                        >
-                            {showForm ? "Cancelar" : "+ Nueva Historia"}
-                        </button>
-                    </div>
+                    <button
+                        type="button"
+                        className="btn-primary"
+                        onClick={() => {
+                            setFormError("");
+                            setShowForm(!showForm);
+                        }}
+                    >
+                        {showForm ? "Cancelar" : "+ Nueva Historia"}
+                    </button>
                 </div>
+
+                {formError && <div className="form-error-banner">{formError}</div>}
 
                 {showForm && (
                     <form className="creation-card-form" onSubmit={handleCreateStory}>
@@ -184,15 +192,20 @@ export const MyStories = () => {
 
                 {loadingStories ? (
                     <LoadingScreen inline message="Cargando historias de usuario..." />
-                ) : filteredStories.length > 0 ? (
+                ) : storiesData.length > 0 ? (
                     <div className="stories-grid">
-                        {filteredStories.map((story) => (
-                            <StoryCard key={story._id} story={story} epicId={story.epic} />
+                        {storiesData.map((story) => (
+                            <StoryCard
+                                key={story._id}
+                                story={story}
+                                epicId={story.epic}
+                                projectId={story.project_id}
+                            />
                         ))}
                     </div>
                 ) : (
                     <div className="empty-state-card">
-                        <p>No se encontraron historias para este filtro.</p>
+                        <p>No hay historias de usuario registradas todavía.</p>
                         <button
                             type="button"
                             className="btn-primary"

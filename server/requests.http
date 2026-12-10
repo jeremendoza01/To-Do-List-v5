@@ -1,0 +1,185 @@
+### Variables (REST Client de VS Code / IntelliJ HTTP Client)
+@baseUrl = http://localhost:3000/api/v1
+@accessToken = REEMPLAZAR_CON_ACCESS_TOKEN
+@projectId = REEMPLAZAR_CON_PROJECT_ID
+@epicId = REEMPLAZAR_CON_EPIC_ID
+@storyId = REEMPLAZAR_CON_STORY_ID
+@taskId = REEMPLAZAR_CON_TASK_ID
+
+### 1. Health check
+GET {{baseUrl}}/health
+
+### 2. Registro de usuario (devuelve 201 + Location + Access Token + cookie HttpOnly refreshToken)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "firstName": "Juan",
+  "lastName": "Pérez",
+  "username": "juanperez",
+  "email": "juan@ejemplo.com",
+  "password": "password123"
+}
+
+### 3. Inicio de sesión (acepta username o email)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "juanperez",
+  "password": "password123"
+}
+
+### 4. Renovar Access Token con Refresh Token Rotation (usa la cookie HttpOnly refreshToken)
+POST {{baseUrl}}/auth/refresh
+
+### 5. Perfil autenticado
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{accessToken}}
+
+### 6. Actualizar nombre y apellido del usuario autenticado
+PATCH {{baseUrl}}/users/me
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "firstName": "Juan Carlos",
+  "lastName": "Pérez"
+}
+
+### 7. Dashboard completo (projects, epics, stories, tasks y KPIs)
+GET {{baseUrl}}/dashboard
+Authorization: Bearer {{accessToken}}
+
+### 8. Listar proyectos (paginado)
+GET {{baseUrl}}/projects?page=1&limit=20
+Authorization: Bearer {{accessToken}}
+
+### 9. Crear proyecto (crea también "Épica Principal" en transacción)
+POST {{baseUrl}}/projects
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Sistema de Gestión Académica",
+  "description": "Proyecto integrador UNViMe 2026",
+  "icon": "🚀"
+}
+
+### 10. Crear proyecto de ejemplo completo (épicas, historias y tareas)
+POST {{baseUrl}}/projects/sample
+Authorization: Bearer {{accessToken}}
+
+### 11. Obtener detalle de proyecto
+GET {{baseUrl}}/projects/{{projectId}}
+Authorization: Bearer {{accessToken}}
+
+### 12. Actualizar proyecto (solo owner)
+PUT {{baseUrl}}/projects/{{projectId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Sistema de Gestión Académica v2",
+  "description": "Versión actualizada del proyecto",
+  "icon": "💻"
+}
+
+### 13. Listar épicas de un proyecto (paginado)
+GET {{baseUrl}}/projects/{{projectId}}/epics?page=1&limit=20
+Authorization: Bearer {{accessToken}}
+
+### 14. Crear épica en un proyecto
+POST {{baseUrl}}/projects/{{projectId}}/epics
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Módulo de Reportes",
+  "description": "Generación de métricas y exportación",
+  "icon": "📊"
+}
+
+### 15. Actualizar épica
+PUT {{baseUrl}}/epics/{{epicId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Módulo de Reportes y Analítica",
+  "description": "Tablero de métricas en tiempo real",
+  "icon": "📊"
+}
+
+### 16. Listar historias de una épica (paginado)
+GET {{baseUrl}}/epics/{{epicId}}/stories?page=1&limit=20
+Authorization: Bearer {{accessToken}}
+
+### 17. Crear historia de usuario en una épica
+POST {{baseUrl}}/epics/{{epicId}}/stories
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Visualizar KPIs en tiempo real",
+  "description": "Como usuario quiero ver el avance actualizado al instante vía WebSocket",
+  "status": "En progreso",
+  "points": 5
+}
+
+### 18. Listar todas las historias accesibles (paginado)
+GET {{baseUrl}}/stories?page=1&limit=20
+Authorization: Bearer {{accessToken}}
+
+### 19. Actualizar historia (estado, título, descripción, puntos)
+PATCH {{baseUrl}}/stories/{{storyId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "status": "Finalizada",
+  "points": 5
+}
+
+### 20. Listar tareas de una historia (paginado)
+GET {{baseUrl}}/stories/{{storyId}}/tasks?page=1&limit=20
+Authorization: Bearer {{accessToken}}
+
+### 21. Crear tarea en una historia
+POST {{baseUrl}}/stories/{{storyId}}/tasks
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Configurar cliente WebSocket",
+  "description": "Conexión nativa con reconexión exponencial",
+  "done": false
+}
+
+### 22. Marcar tarea como completada / editar tarea
+PATCH {{baseUrl}}/tasks/{{taskId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "done": true
+}
+
+### 23. Eliminar tarea
+DELETE {{baseUrl}}/tasks/{{taskId}}
+Authorization: Bearer {{accessToken}}
+
+### 24. Eliminar historia
+DELETE {{baseUrl}}/stories/{{storyId}}
+Authorization: Bearer {{accessToken}}
+
+### 25. Eliminar épica
+DELETE {{baseUrl}}/epics/{{epicId}}
+Authorization: Bearer {{accessToken}}
+
+### 26. Eliminar proyecto (solo owner)
+DELETE {{baseUrl}}/projects/{{projectId}}
+Authorization: Bearer {{accessToken}}
+
+### 27. Cerrar sesión (revoca refresh token y limpia cookie HttpOnly)
+POST {{baseUrl}}/auth/logout

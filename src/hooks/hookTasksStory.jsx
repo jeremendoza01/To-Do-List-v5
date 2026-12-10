@@ -1,44 +1,46 @@
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "../utils/supabase";
+import { useAuth } from "../auth/useAuth";
+import { apiClient } from "../services/apiClient";
 
 export const useFetchTasksStory = (storyId) => {
+    const { isAuthenticated } = useAuth();
     const [state, setState] = useState({
         data: [],
+        meta: null,
         loading: true,
     });
 
-    const fetchTasks = useCallback(async () => {
-        if (!storyId) {
-            setState({ data: [], loading: false });
+    const fetchTasks = useCallback(async ({ silent = false } = {}) => {
+        if (!storyId || !isAuthenticated) {
+            setState({ data: [], meta: null, loading: false });
             return;
         }
 
-        setState((prev) => ({ ...prev, loading: true }));
+        if (!silent) {
+            setState((prev) => ({ ...prev, loading: true }));
+        }
+
         try {
-            const { data, error } = await supabase
-                .from("tasks")
-                .select("*")
-                .eq("story_id", storyId)
-                .order("created", { ascending: true });
+            const { data = [], meta = null } = await apiClient.get(
+                `/stories/${storyId}/tasks?page=1&limit=100`
+            );
 
-            if (error) {
-                console.error("Error fetching tasks:", error);
-                setState({ data: [], loading: false });
-                return;
-            }
-
-            const normalized = (data || []).map((t) => ({
+            const normalized = data.map((t) => ({
                 ...t,
                 _id: t.id,
                 story: t.story_id,
             }));
 
-            setState({ data: normalized, loading: false });
+            setState({ data: normalized, meta, loading: false });
         } catch (error) {
             console.error("Error fetching tasks:", error);
-            setState({ data: [], loading: false });
+            setState((prev) => ({
+                data: silent ? prev.data : [],
+                meta: silent ? prev.meta : null,
+                loading: false,
+            }));
         }
-    }, [storyId]);
+    }, [storyId, isAuthenticated]);
 
     useEffect(() => {
         fetchTasks();
@@ -46,6 +48,7 @@ export const useFetchTasksStory = (storyId) => {
 
     return {
         data: state.data,
+        meta: state.meta,
         loading: state.loading,
         refetch: fetchTasks,
     };

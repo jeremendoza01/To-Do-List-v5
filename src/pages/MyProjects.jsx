@@ -4,12 +4,12 @@ import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
 import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
 import "./styles/styles-MyProjects.css";
 import { useFetchProjects } from "../hooks/hookMyProjects";
-import { useAuth } from "../auth/useAuth";
-import { supabase } from "../utils/supabase";
-import { createSampleProject } from "../utils/sampleData";
+import { useRealtimeEvent } from "../realtime/useRealtime";
+import { apiClient } from "../services/apiClient";
+
+const PROJECT_EVENTS = ["PROJECT_CREATED", "PROJECT_UPDATED", "PROJECT_DELETED"];
 
 export const MyProjects = () => {
-    const { user } = useAuth();
     const { data: projects, loading: loadingProjects, refetch } = useFetchProjects();
 
     const [showForm, setShowForm] = useState(false);
@@ -17,50 +17,45 @@ export const MyProjects = () => {
     const [description, setDescription] = useState("");
     const [icon, setIcon] = useState("🚀");
     const [submitting, setSubmitting] = useState(false);
+    const [formError, setFormError] = useState("");
+
+    useRealtimeEvent(PROJECT_EVENTS, () => {
+        refetch({ silent: true });
+    });
 
     const handleCreateProject = async (e) => {
         e.preventDefault();
         if (!name.trim()) return;
         setSubmitting(true);
+        setFormError("");
 
-        const { data: created, error } = await supabase
-            .from("projects")
-            .insert([
-                {
-                    name: name.trim(),
-                    description: description.trim() || "Sin descripción",
-                    icon: icon || "📁",
-                    owner: user?._id || null,
-                    members: user?._id ? [String(user._id)] : [],
-                },
-            ])
-            .select()
-            .single();
+        try {
+            await apiClient.post("/projects", {
+                name: name.trim(),
+                description: description.trim() || "Sin descripción",
+                icon: icon || "📁",
+            });
 
-        if (!error && created) {
-            await supabase.from("epics").insert([
-                {
-                    project_id: created.id,
-                    name: "Épica Principal",
-                    description: `Módulo inicial de ${created.name}`,
-                    icon: "📌",
-                },
-            ]);
             setName("");
             setDescription("");
             setShowForm(false);
-            refetch();
+            refetch({ silent: true });
+        } catch (err) {
+            setFormError(err.message || "No se pudo crear el proyecto.");
+        } finally {
+            setSubmitting(false);
         }
-        setSubmitting(false);
     };
 
     const handleLoadSample = async () => {
         setSubmitting(true);
+        setFormError("");
         try {
-            await createSampleProject(user);
-            refetch();
+            await apiClient.post("/projects/sample");
+            refetch({ silent: true });
         } catch (err) {
             console.error("Error al cargar el proyecto de ejemplo:", err);
+            setFormError(err.message || "No se pudo crear el proyecto de ejemplo.");
         } finally {
             setSubmitting(false);
         }
@@ -80,11 +75,16 @@ export const MyProjects = () => {
                     <button
                         type="button"
                         className="btn-primary"
-                        onClick={() => setShowForm(!showForm)}
+                        onClick={() => {
+                            setFormError("");
+                            setShowForm(!showForm);
+                        }}
                     >
                         {showForm ? "Cancelar" : "+ Nuevo Proyecto"}
                     </button>
                 </div>
+
+                {formError && <div className="form-error-banner">{formError}</div>}
 
                 {showForm && (
                     <form className="creation-card-form" onSubmit={handleCreateProject}>

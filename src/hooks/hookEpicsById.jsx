@@ -1,42 +1,27 @@
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "../utils/supabase";
 import { useAuth } from "../auth/useAuth";
-import { canAccessProject } from "../utils/userScope";
+import { apiClient } from "../services/apiClient";
 
 export const useFetchEpicsById = (epicId) => {
-    const { user } = useAuth();
-    const userId = user?._id || user?.id;
+    const { isAuthenticated } = useAuth();
     const [state, setState] = useState({
         data: null,
         loading: true,
     });
 
-    const fetchEpic = useCallback(async () => {
-        if (!epicId || !userId) {
+    const fetchEpic = useCallback(async ({ silent = false } = {}) => {
+        if (!epicId || !isAuthenticated) {
             setState({ data: null, loading: false });
             return;
         }
 
-        setState((prev) => ({ ...prev, loading: true }));
+        if (!silent) {
+            setState((prev) => ({ ...prev, loading: true }));
+        }
+
         try {
-            const { data, error } = await supabase
-                .from("epics")
-                .select("*")
-                .eq("id", epicId)
-                .maybeSingle();
-
-            if (error || !data) {
-                setState({ data: null, loading: false });
-                return;
-            }
-
-            const { data: project } = await supabase
-                .from("projects")
-                .select("owner, members")
-                .eq("id", data.project_id)
-                .maybeSingle();
-
-            if (!canAccessProject(project, userId)) {
+            const { data } = await apiClient.get(`/epics/${epicId}`);
+            if (!data) {
                 setState({ data: null, loading: false });
                 return;
             }
@@ -53,7 +38,7 @@ export const useFetchEpicsById = (epicId) => {
             console.error("Error fetching epic:", error);
             setState({ data: null, loading: false });
         }
-    }, [epicId, userId]);
+    }, [epicId, isAuthenticated]);
 
     useEffect(() => {
         fetchEpic();

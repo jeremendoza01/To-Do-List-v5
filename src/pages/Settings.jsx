@@ -126,7 +126,11 @@ function Settings() {
                                     <button
                                         type="button"
                                         className="btn-outline"
-                                        onClick={() => setEditing(true)}
+                                        onClick={() => {
+                                            setFirstName(user?.name?.first || "");
+                                            setLastName(user?.name?.last || "");
+                                            setEditing(true);
+                                        }}
                                     >
                                         Editar Nombre
                                     </button>

@@ -1,0 +1,25 @@
+{
+  "name": "task-tracker-server",
+  "version": "1.0.0",
+  "description": "Backend API REST + JWT RTR + WebSockets nativos (ws) + PostgreSQL para Task Tracker (UNViMe Programación Web 2026)",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node --check server.js && node --check app.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "pg": "^8.13.3",
+    "ws": "^8.18.0"
+  }
+}

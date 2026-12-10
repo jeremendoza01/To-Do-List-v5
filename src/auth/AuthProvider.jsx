@@ -1,141 +1,144 @@
-import { useState, useEffect } from "react";
-import { supabase } from "../utils/supabase";
+import { useState, useEffect, useCallback } from "react";
 import { AuthContext } from "./useAuth";
-import { toAuthEmail } from "./authConfig";
+import {
+    apiClient,
+    clearAccessToken,
+    registerAuthHandlers,
+    restoreSessionOnce,
+    setAccessToken,
+} from "../services/apiClient";
 
-const toAppUser = (authUser) => {
-    if (!authUser) return null;
-    const meta = authUser.user_metadata || {};
+const toAppUser = (apiUser) => {
+    if (!apiUser) return null;
     return {
-        _id: authUser.id,
-        id: authUser.id,
-        username: meta.username || authUser.email?.split("@")[0] || "",
-        email: meta.contact_email || "",
+        _id: apiUser.id,
+        id: apiUser.id,
+        username: apiUser.username || "",
+        email: apiUser.email || "",
+        role: apiUser.role || "USER",
         name: {
-            first: meta.first_name || "",
-            last: meta.last_name || "",
+            first: apiUser.first_name || "",
+            last: apiUser.last_name || "",
         },
     };
 };
 
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
+    const [accessToken, setAccessTokenState] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
 
+    const handleForcedSignOut = useCallback(() => {
+        setAccessTokenState(null);
+        setUser(null);
+    }, []);
+
     useEffect(() => {
-        // Limpia restos de la sesión antigua basada en localStorage
+        registerAuthHandlers({
+            onTokenChange: (nextToken) => setAccessTokenState(nextToken),
+            onAuthFailure: handleForcedSignOut,
+        });
+
+        return () => {
+            registerAuthHandlers({ onTokenChange: null, onAuthFailure: null });
+        };
+    }, [handleForcedSignOut]);
+
+    useEffect(() => {
+        // Limpia restos de sesiones antiguas basadas en localStorage
         localStorage.removeItem("authToken");
         localStorage.removeItem("user");
 
-        supabase.auth.getSession().then(({ data: { session } }) => {
-            setUser(toAppUser(session?.user));
-            setIsLoading(false);
-        });
+        let isMounted = true;
 
-        const {
-            data: { subscription },
-        } = supabase.auth.onAuthStateChange((_event, session) => {
-            setUser(toAppUser(session?.user));
-        });
+        restoreSessionOnce()
+            .then((sessionData) => {
+                if (!isMounted) return;
+                if (sessionData?.accessToken && sessionData?.user) {
+                    setAccessTokenState(sessionData.accessToken);
+                    setUser(toAppUser(sessionData.user));
+                } else {
+                    setAccessTokenState(null);
+                    setUser(null);
+                }
+            })
+            .finally(() => {
+                if (isMounted) {
+                    setIsLoading(false);
+                }
+            });
 
-        return () => subscription.unsubscribe();
+        return () => {
+            isMounted = false;
+        };
     }, []);
 
     const login = async (username, password) => {
-        const cleanUsername = username.trim().toLowerCase();
-        if (!cleanUsername) {
+        const cleanIdentifier = String(username || "").trim();
+        if (!cleanIdentifier) {
             throw new Error("Ingresa tu nombre de usuario.");
         }
 
-        const { data, error } = await supabase.auth.signInWithPassword({
-            email: toAuthEmail(cleanUsername),
-            password,
-        });
+        const { data } = await apiClient.post(
+            "/auth/login",
+            { username: cleanIdentifier, password },
+            { skipAuthRefresh: true }
+        );
 
-        if (error) {
-            if (/email not confirmed/i.test(error.message)) {
-                throw new Error(
-                    "Desactiva 'Confirm email' en Supabase → Authentication → Providers → Email."
-                );
-            }
-            throw new Error("Credenciales incorrectas. Verifica tu usuario y contraseña.");
-        }
-
+        setAccessToken(data.accessToken);
         const appUser = toAppUser(data.user);
         setUser(appUser);
         return appUser;
     };
 
     const register = async ({ firstName, lastName, username, email = "", password }) => {
-        const cleanUsername = username.trim().toLowerCase();
-        const cleanContactEmail = email.trim();
-
-        const { data, error } = await supabase.auth.signUp({
-            email: toAuthEmail(cleanUsername),
-            password,
-            options: {
-                data: {
-                    username: cleanUsername,
-                    first_name: firstName.trim(),
-                    last_name: lastName.trim(),
-                    contact_email: cleanContactEmail,
-                },
+        const { data } = await apiClient.post(
+            "/auth/register",
+            {
+                firstName: firstName.trim(),
+                lastName: lastName.trim(),
+                username: username.trim().toLowerCase(),
+                email: email.trim(),
+                password,
             },
-        });
+            { skipAuthRefresh: true }
+        );
 
-        if (error) {
-            if (/already registered/i.test(error.message)) {
-                throw new Error("El nombre de usuario ya está en uso.");
-            }
-            throw new Error(error.message || "No se pudo crear la cuenta.");
-        }
-
-        if (!data.session) {
-            throw new Error(
-                "La cuenta se creó pero requiere confirmación. Desactiva 'Confirm email' en Supabase → Authentication → Providers → Email."
-            );
-        }
-
+        setAccessToken(data.accessToken);
         const appUser = toAppUser(data.user);
         setUser(appUser);
         return appUser;
     };
 
     const updateProfile = async ({ firstName, lastName }) => {
-        if (!user?.id) return;
-        const first = firstName.trim();
-        const last = lastName.trim();
+        if (!user?.id) return null;
 
-        const { data, error: authError } = await supabase.auth.updateUser({
-            data: { first_name: first, last_name: last },
+        const { data } = await apiClient.patch("/users/me", {
+            firstName: firstName.trim(),
+            lastName: lastName.trim(),
         });
-        if (authError) {
-            throw new Error(authError.message || "No se pudo actualizar el perfil.");
-        }
 
-        const { error: dbError } = await supabase
-            .from("users")
-            .update({ first_name: first, last_name: last })
-            .eq("id", user.id);
-
-        if (dbError) {
-            throw new Error(dbError.message || "No se pudo actualizar el perfil.");
-        }
-
-        const appUser = toAppUser(data.user);
+        const appUser = toAppUser(data);
         setUser(appUser);
         return appUser;
     };
 
     const logout = async () => {
-        await supabase.auth.signOut();
-        setUser(null);
+        try {
+            await apiClient.post("/auth/logout", {}, { skipAuthRefresh: true });
+        } catch {
+            // Incluso si el servidor no responde, limpiamos el estado en memoria
+        } finally {
+            clearAccessToken();
+            setUser(null);
+        }
     };
 
     return (
         <AuthContext.Provider
             value={{
-                isAuthenticated: !!user,
+                isAuthenticated: Boolean(user && accessToken),
+                accessToken,
                 login,
                 register,
                 updateProfile,

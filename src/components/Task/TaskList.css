@@ -12,13 +12,22 @@
     margin: 10px 0;
     background-color: var(--card-bg);
     border: 1px solid var(--border-color);
+    border-left: 4px solid var(--status-todo-accent);
     border-radius: 10px;
     transition: all 0.2s ease;
 }
 
+.task-item.status-done {
+    border-left-color: var(--status-done-accent);
+}
+
 .task-item:hover {
     background-color: var(--surface-subtle);
-    border-color: var(--primary);
+    border-color: var(--status-todo-accent);
+}
+
+.task-item.status-done:hover {
+    border-color: var(--status-done-accent);
 }
 
 .task-item.task-done {
@@ -51,11 +60,23 @@
     cursor: pointer;
 }
 
+.task-info-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.task-name-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
 .task-name {
-    display: block;
+    display: inline-block;
     font-size: 1rem;
     font-weight: 600;
-    margin-bottom: 4px;
     color: var(--text-main);
 }
 

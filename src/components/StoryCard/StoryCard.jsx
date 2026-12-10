@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { getStoryStatusMeta } from "../../utils/statusHelpers";
 import "./styles-StoryCard.css";
 
 export const StoryCard = ({ story, projectId, epicId }) => {
@@ -8,13 +9,18 @@ export const StoryCard = ({ story, projectId, epicId }) => {
             ? `/my-projects/${projectId}/${resolvedEpicId}/${story._id}`
             : `/my-stories/${story._id}`;
 
+    const statusMeta = getStoryStatusMeta(story.status);
+
     return (
         <Link to={targetPath} className="link">
-            <div className="story-card">
+            <div className={`story-card ${statusMeta.className}`}>
                 <div className="story-card-top">
-                    <span className="story-icon">{story.icon || "📝"}</span>
-                    <span className="story-status-pill">
-                        {story.status || "Por hacer"}
+                    <span className={`story-icon ${statusMeta.className}`}>
+                        {story.icon || "📝"}
+                    </span>
+                    <span className={`story-status-pill status-badge ${statusMeta.className}`}>
+                        <span className="status-dot" />
+                        {statusMeta.label}
                     </span>
                 </div>
                 <h3 className="name">{story.name}</h3>

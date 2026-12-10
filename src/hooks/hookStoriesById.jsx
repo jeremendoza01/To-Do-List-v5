@@ -1,50 +1,27 @@
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "../utils/supabase";
 import { useAuth } from "../auth/useAuth";
-import { canAccessProject } from "../utils/userScope";
+import { apiClient } from "../services/apiClient";
 
 export const useFetchStoryById = (idStory) => {
-    const { user } = useAuth();
-    const userId = user?._id || user?.id;
+    const { isAuthenticated } = useAuth();
     const [state, setState] = useState({
         data: null,
         loading: true,
     });
 
-    const fetchStory = useCallback(async () => {
-        if (!idStory || !userId) {
+    const fetchStory = useCallback(async ({ silent = false } = {}) => {
+        if (!idStory || !isAuthenticated) {
             setState({ data: null, loading: false });
             return;
         }
 
-        setState((prev) => ({ ...prev, loading: true }));
+        if (!silent) {
+            setState((prev) => ({ ...prev, loading: true }));
+        }
+
         try {
-            const { data, error } = await supabase
-                .from("stories")
-                .select("*")
-                .eq("id", idStory)
-                .maybeSingle();
-
-            if (error || !data) {
-                setState({ data: null, loading: false });
-                return;
-            }
-
-            const { data: epic } = await supabase
-                .from("epics")
-                .select("project_id")
-                .eq("id", data.epic_id)
-                .maybeSingle();
-
-            const { data: project } = epic
-                ? await supabase
-                      .from("projects")
-                      .select("owner, members")
-                      .eq("id", epic.project_id)
-                      .maybeSingle()
-                : { data: null };
-
-            if (!canAccessProject(project, userId)) {
+            const { data } = await apiClient.get(`/stories/${idStory}`);
+            if (!data) {
                 setState({ data: null, loading: false });
                 return;
             }
@@ -62,7 +39,7 @@ export const useFetchStoryById = (idStory) => {
             console.error(err);
             setState({ data: null, loading: false });
         }
-    }, [idStory, userId]);
+    }, [idStory, isAuthenticated]);
 
     useEffect(() => {
         fetchStory();

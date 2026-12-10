@@ -1,18 +1,30 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { useMemo, useState } from "react";
 import "../pages/styles/styles-ProjectDetails.css";
 import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
 import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
+import { useAuth } from "../auth/useAuth";
+import { useRealtimeEvent } from "../realtime/useRealtime";
 import { useFetchProjectsById } from "../hooks/hookMyProjectsById";
 import { useFetchEpics } from "../hooks/hookEpics";
 import { useFetchUsersById } from "../hooks/hookUsersById";
 import { EpicCard } from "../components/EpicCard/EpicCard";
-import { supabase } from "../utils/supabase";
+import { apiClient } from "../services/apiClient";
+
+const PROJECT_DETAIL_EVENTS = [
+    "PROJECT_UPDATED",
+    "PROJECT_DELETED",
+    "EPIC_CREATED",
+    "EPIC_UPDATED",
+    "EPIC_DELETED",
+];
 
 const ProjectDetails = () => {
     const { projectId } = useParams();
+    const navigate = useNavigate();
+    const { user } = useAuth();
 
-    const { data: project, loading } = useFetchProjectsById(projectId);
+    const { data: project, loading, refetch: refetchProject } = useFetchProjectsById(projectId);
     const membersIds = useMemo(() => project?.members || [], [project]);
     const { data: owner, loading: loadingOwner } = useFetchUsersById(project?.owner);
     const { data: members, loading: loadingMembers } = useFetchUsersById(membersIds);
@@ -22,29 +34,107 @@ const ProjectDetails = () => {
     const [epicName, setEpicName] = useState("");
     const [epicDesc, setEpicDesc] = useState("");
     const [epicIcon, setEpicIcon] = useState("📌");
+
+    const [showEditProject, setShowEditProject] = useState(false);
+    const [editName, setEditName] = useState("");
+    const [editDesc, setEditDesc] = useState("");
+    const [editIcon, setEditIcon] = useState("🚀");
+
     const [submitting, setSubmitting] = useState(false);
+    const [actionError, setActionError] = useState("");
+
+    const isOwner = Boolean(project?.owner && user?.id && String(project.owner) === String(user.id));
+
+    useRealtimeEvent(PROJECT_DETAIL_EVENTS, (event) => {
+        if (event.type === "PROJECT_DELETED" && event.payload?.id === projectId) {
+            navigate("/my-projects");
+            return;
+        }
+        if (event.type === "PROJECT_UPDATED" && event.payload?.id === projectId) {
+            refetchProject({ silent: true });
+            return;
+        }
+        if (
+            (event.type === "EPIC_CREATED" ||
+                event.type === "EPIC_UPDATED" ||
+                event.type === "EPIC_DELETED") &&
+            (!event.payload?.project_id || event.payload.project_id === projectId)
+        ) {
+            refetchEpics({ silent: true });
+        }
+    });
+
+    const handleOpenEditProject = () => {
+        if (!project) return;
+        setShowEpicForm(false);
+        setActionError("");
+        setEditName(project.name || "");
+        setEditDesc(project.description || "");
+        setEditIcon(project.icon || "📁");
+        setShowEditProject((prev) => !prev);
+    };
+
+    const handleUpdateProject = async (e) => {
+        e.preventDefault();
+        if (!editName.trim() || !projectId) return;
+        setSubmitting(true);
+        setActionError("");
+
+        try {
+            await apiClient.put(`/projects/${projectId}`, {
+                name: editName.trim(),
+                description: editDesc.trim() || "Sin descripción",
+                icon: editIcon || "📁",
+            });
+            setShowEditProject(false);
+            refetchProject({ silent: true });
+        } catch (err) {
+            setActionError(err.message || "No se pudo actualizar el proyecto.");
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    const handleDeleteProject = async () => {
+        if (!projectId) return;
+        const confirmed = window.confirm(
+            "¿Seguro que deseas eliminar este proyecto? Se eliminarán todas sus épicas, historias y tareas."
+        );
+        if (!confirmed) return;
+
+        setSubmitting(true);
+        setActionError("");
+        try {
+            await apiClient.delete(`/projects/${projectId}`);
+            navigate("/my-projects");
+        } catch (err) {
+            setActionError(err.message || "No se pudo eliminar el proyecto.");
+            setSubmitting(false);
+        }
+    };
 
     const handleCreateEpic = async (e) => {
         e.preventDefault();
         if (!epicName.trim() || !projectId) return;
         setSubmitting(true);
+        setActionError("");
 
-        const { error } = await supabase.from("epics").insert([
-            {
-                project_id: projectId,
+        try {
+            await apiClient.post(`/projects/${projectId}/epics`, {
                 name: epicName.trim(),
                 description: epicDesc.trim() || "Sin descripción",
                 icon: epicIcon || "📌",
-            },
-        ]);
+            });
 
-        if (!error) {
             setEpicName("");
             setEpicDesc("");
             setShowEpicForm(false);
-            refetchEpics();
+            refetchEpics({ silent: true });
+        } catch (err) {
+            setActionError(err.message || "No se pudo crear la épica.");
+        } finally {
+            setSubmitting(false);
         }
-        setSubmitting(false);
     };
 
     return (
@@ -58,7 +148,16 @@ const ProjectDetails = () => {
                     <span>/</span>
                     <span className="current">{project?.name || "Detalle"}</span>
                 </nav>
+                {actionError && <div className="form-error-banner">{actionError}</div>}
                 {loading && <LoadingScreen inline message="Cargando detalles del proyecto..." />}
+                {!loading && !project && (
+                    <div className="empty-state-card">
+                        <p>No se encontró el proyecto o no tienes permisos para acceder.</p>
+                        <Link to="/my-projects" className="btn-primary">
+                            Volver a Mis Proyectos
+                        </Link>
+                    </div>
+                )}
                 {project && (
                     <>
                         <div className="project-hero-banner">
@@ -69,14 +168,92 @@ const ProjectDetails = () => {
                                 </h1>
                                 <p className="project-description">{project.description}</p>
                             </div>
-                            <button
-                                type="button"
-                                className="btn-primary"
-                                onClick={() => setShowEpicForm(!showEpicForm)}
-                            >
-                                {showEpicForm ? "Cancelar" : "+ Nueva Épica"}
-                            </button>
+                            <div className="hero-actions-group">
+                                {isOwner && (
+                                    <>
+                                        <button
+                                            type="button"
+                                            className="btn-hero-secondary"
+                                            onClick={handleOpenEditProject}
+                                            disabled={submitting}
+                                        >
+                                            {showEditProject ? "Cancelar edición" : "Editar"}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="btn-hero-danger"
+                                            onClick={handleDeleteProject}
+                                            disabled={submitting}
+                                        >
+                                            Eliminar
+                                        </button>
+                                    </>
+                                )}
+                                <button
+                                    type="button"
+                                    className="btn-primary"
+                                    onClick={() => {
+                                        setShowEditProject(false);
+                                        setActionError("");
+                                        setShowEpicForm(!showEpicForm);
+                                    }}
+                                >
+                                    {showEpicForm ? "Cancelar" : "+ Nueva Épica"}
+                                </button>
+                            </div>
                         </div>
+
+                        {showEditProject && (
+                            <form className="creation-card-form" onSubmit={handleUpdateProject}>
+                                <h3>Editar Proyecto</h3>
+                                <div className="form-row-grid">
+                                    <div className="form-field">
+                                        <label>Ícono</label>
+                                        <select
+                                            value={editIcon}
+                                            onChange={(e) => setEditIcon(e.target.value)}
+                                        >
+                                            <option value="🚀">🚀 Lanzamiento</option>
+                                            <option value="💻">💻 Desarrollo</option>
+                                            <option value="📊">📊 Negocios</option>
+                                            <option value="🎨">🎨 Diseño</option>
+                                            <option value="📱">📱 App Móvil</option>
+                                            <option value="📁">📁 General</option>
+                                        </select>
+                                    </div>
+                                    <div className="form-field">
+                                        <label>Nombre del Proyecto</label>
+                                        <input
+                                            type="text"
+                                            value={editName}
+                                            onChange={(e) => setEditName(e.target.value)}
+                                            required
+                                        />
+                                    </div>
+                                </div>
+                                <div className="form-field">
+                                    <label>Descripción</label>
+                                    <input
+                                        type="text"
+                                        value={editDesc}
+                                        onChange={(e) => setEditDesc(e.target.value)}
+                                        required
+                                    />
+                                </div>
+                                <div className="form-actions-row">
+                                    <button type="submit" className="btn-primary" disabled={submitting}>
+                                        {submitting ? "Guardando..." : "Guardar Cambios"}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn-outline"
+                                        onClick={() => setShowEditProject(false)}
+                                    >
+                                        Cancelar
+                                    </button>
+                                </div>
+                            </form>
+                        )}
 
                         <div className="project-meta-grid">
                             <div className="meta-box">

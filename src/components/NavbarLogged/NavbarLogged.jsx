@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { HiMenu, HiOutlineX, HiArrowLeft } from "react-icons/hi";
 import { useAuth } from "../../auth/useAuth";
+import { useRealtime } from "../../realtime/useRealtime";
 import ThemeToggle from "../ThemeToggle/ThemeToggle";
 import "../Navbar/styles.css";
 
@@ -10,6 +11,7 @@ function NavbarLogged() {
     const navigate = useNavigate();
     const location = useLocation();
     const { user } = useAuth();
+    const { status: realtimeStatus } = useRealtime();
 
     const toggleSidebar = () => {
         setIsSidebarOpen((prev) => !prev);
@@ -90,8 +92,23 @@ function NavbarLogged() {
                         </Link>
                     </nav>
 
-                    {/* Derecha: selector de tema y acceso directo al perfil del usuario */}
+                    {/* Derecha: estado en tiempo real, selector de tema y acceso directo al perfil */}
                     <div className="top-navbar-right">
+                        {realtimeStatus !== "disconnected" && (
+                            <span
+                                className={`realtime-status-pill ${realtimeStatus === "connected" ? "is-live" : "is-reconnecting"}`}
+                                title={
+                                    realtimeStatus === "connected"
+                                        ? "Sincronización en tiempo real conectada (WebSocket)"
+                                        : "Reconectando canal en tiempo real..."
+                                }
+                            >
+                                <span className="realtime-dot" />
+                                <span className="realtime-label">
+                                    {realtimeStatus === "connected" ? "En vivo" : "Reconectando"}
+                                </span>
+                            </span>
+                        )}
                         <ThemeToggle />
                         <Link
                             to="/settings"

@@ -29,6 +29,18 @@
     --success-border: #86efac;
     --purple-bg: #f3e8ff;
     --purple-text: #6b21a8;
+    --status-todo-accent: #d97706;
+    --status-todo-bg: #fef3c7;
+    --status-todo-text: #b45309;
+    --status-todo-border: #fcd34d;
+    --status-progress-accent: #0284c7;
+    --status-progress-bg: #e0f2fe;
+    --status-progress-text: #0369a1;
+    --status-progress-border: #7dd3fc;
+    --status-done-accent: #16a34a;
+    --status-done-bg: #dcfce7;
+    --status-done-text: #15803d;
+    --status-done-border: #86efac;
     --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.06);
     --shadow-md: 0 10px 22px rgba(15, 23, 42, 0.1);
     --shadow-lg: 0 10px 28px rgba(15, 23, 42, 0.08);
@@ -63,6 +75,18 @@
     --success-border: rgba(74, 222, 128, 0.35);
     --purple-bg: rgba(168, 85, 247, 0.18);
     --purple-text: #d8b4fe;
+    --status-todo-accent: #f59e0b;
+    --status-todo-bg: rgba(245, 158, 11, 0.16);
+    --status-todo-text: #fcd34d;
+    --status-todo-border: rgba(251, 191, 36, 0.38);
+    --status-progress-accent: #38bdf8;
+    --status-progress-bg: rgba(56, 189, 248, 0.16);
+    --status-progress-text: #7dd3fc;
+    --status-progress-border: rgba(56, 189, 248, 0.38);
+    --status-done-accent: #22c55e;
+    --status-done-bg: rgba(34, 197, 94, 0.16);
+    --status-done-text: #86efac;
+    --status-done-border: rgba(74, 222, 128, 0.38);
     --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.32);
     --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.45);
     --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.48);
@@ -166,6 +190,119 @@ body {
     color: var(--text-main);
 }
 
+/* Acciones secundarias dentro de banners hero (Editar / Eliminar) */
+.hero-actions-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.btn-hero-ghost {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 8px;
+    padding: 9px 15px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-hero-ghost:hover {
+    background-color: rgba(255, 255, 255, 0.26);
+    transform: translateY(-1px);
+}
+
+.btn-hero-danger {
+    background-color: rgba(220, 38, 38, 0.22);
+    color: #ffffff;
+    border: 1px solid rgba(254, 202, 202, 0.48);
+    border-radius: 8px;
+    padding: 9px 15px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-hero-danger:hover {
+    background-color: rgba(220, 38, 38, 0.42);
+    transform: translateY(-1px);
+}
+
+.form-error-banner {
+    background-color: var(--danger-light);
+    color: var(--danger);
+    border: 1px solid var(--danger-border);
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* Acciones secundarias dentro de banners hero (Editar / Eliminar) */
+.hero-actions-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.btn-hero-secondary {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 8px;
+    padding: 9px 15px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-hero-secondary:hover {
+    background-color: rgba(255, 255, 255, 0.26);
+    transform: translateY(-1px);
+}
+
+.btn-hero-danger {
+    background-color: rgba(220, 38, 38, 0.24);
+    color: #ffffff;
+    border: 1px solid rgba(254, 202, 202, 0.55);
+    border-radius: 8px;
+    padding: 9px 15px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-hero-danger:hover {
+    background-color: rgba(220, 38, 38, 0.42);
+    transform: translateY(-1px);
+}
+
+.btn-hero-secondary:disabled,
+.btn-hero-danger:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.form-error-banner {
+    background-color: var(--danger-light);
+    color: var(--danger);
+    border: 1px solid var(--danger-border);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
 /* Tarjeta de formulario de creación */
 .creation-card-form {
     background-color: var(--card-bg);
@@ -249,6 +386,57 @@ body {
     text-transform: uppercase;
     letter-spacing: 0.6px;
     margin-bottom: 8px;
+}
+
+/* Badges de estado semánticos para Historias y Tareas */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    line-height: 1.2;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.status-badge.status-todo {
+    background-color: var(--status-todo-bg);
+    color: var(--status-todo-text);
+    border-color: var(--status-todo-border);
+}
+
+.status-badge.status-todo .status-dot {
+    background-color: var(--status-todo-accent);
+}
+
+.status-badge.status-progress {
+    background-color: var(--status-progress-bg);
+    color: var(--status-progress-text);
+    border-color: var(--status-progress-border);
+}
+
+.status-badge.status-progress .status-dot {
+    background-color: var(--status-progress-accent);
+}
+
+.status-badge.status-done {
+    background-color: var(--status-done-bg);
+    color: var(--status-done-text);
+    border-color: var(--status-done-border);
+}
+
+.status-badge.status-done .status-dot {
+    background-color: var(--status-done-accent);
 }
 
 .member-chips {

@@ -1,18 +1,28 @@
 import { useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { StoryCard } from "../components/StoryCard/StoryCard";
 import "./styles/styles-Epic.css";
 import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
 import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
 import { useFetchEpicsById } from "../hooks/hookEpicsById";
 import { useFetchStoriesEpic } from "../hooks/hookStoriesEpic";
-import { useAuth } from "../auth/useAuth";
-import { supabase } from "../utils/supabase";
+import { useRealtimeEvent } from "../realtime/useRealtime";
+import { apiClient } from "../services/apiClient";
+
+const EPIC_PAGE_EVENTS = [
+    "EPIC_UPDATED",
+    "EPIC_DELETED",
+    "PROJECT_DELETED",
+    "STORY_CREATED",
+    "STORY_UPDATED",
+    "STORY_DELETED",
+];
 
 export const Epic = () => {
     const { epicId, projectId } = useParams();
-    const { user } = useAuth();
-    const { data: epic, loading: loadingEpics } = useFetchEpicsById(epicId);
+    const navigate = useNavigate();
+
+    const { data: epic, loading: loadingEpics, refetch: refetchEpic } = useFetchEpicsById(epicId);
     const {
         data: storiesData = [],
         loading: loadingStories,
@@ -24,33 +34,113 @@ export const Epic = () => {
     const [storyDesc, setStoryDesc] = useState("");
     const [storyStatus, setStoryStatus] = useState("Por hacer");
     const [storyPoints, setStoryPoints] = useState(3);
+
+    const [showEditEpic, setShowEditEpic] = useState(false);
+    const [editEpicName, setEditEpicName] = useState("");
+    const [editEpicDesc, setEditEpicDesc] = useState("");
+    const [editEpicIcon, setEditEpicIcon] = useState("📌");
+
     const [submitting, setSubmitting] = useState(false);
+    const [actionError, setActionError] = useState("");
+
+    const resolvedProjectId = projectId || epic?.project;
+
+    useRealtimeEvent(EPIC_PAGE_EVENTS, (event) => {
+        if (event.type === "PROJECT_DELETED" && event.payload?.id === resolvedProjectId) {
+            navigate("/my-projects");
+            return;
+        }
+        if (event.type === "EPIC_DELETED" && event.payload?.id === epicId) {
+            navigate(resolvedProjectId ? `/my-projects/${resolvedProjectId}` : "/my-projects");
+            return;
+        }
+        if (event.type === "EPIC_UPDATED" && event.payload?.id === epicId) {
+            refetchEpic({ silent: true });
+            return;
+        }
+        if (
+            (event.type === "STORY_CREATED" ||
+                event.type === "STORY_UPDATED" ||
+                event.type === "STORY_DELETED") &&
+            (!event.payload?.epic_id || event.payload.epic_id === epicId)
+        ) {
+            refetchStories({ silent: true });
+        }
+    });
+
+    const handleOpenEditEpic = () => {
+        if (!epic) return;
+        setShowStoryForm(false);
+        setActionError("");
+        setEditEpicName(epic.name || "");
+        setEditEpicDesc(epic.description || "");
+        setEditEpicIcon(epic.icon || "📌");
+        setShowEditEpic((prev) => !prev);
+    };
+
+    const handleUpdateEpic = async (e) => {
+        e.preventDefault();
+        if (!editEpicName.trim() || !epicId) return;
+        setSubmitting(true);
+        setActionError("");
+
+        try {
+            await apiClient.put(`/epics/${epicId}`, {
+                name: editEpicName.trim(),
+                description: editEpicDesc.trim() || "Sin descripción",
+                icon: editEpicIcon || "📌",
+            });
+            setShowEditEpic(false);
+            refetchEpic({ silent: true });
+        } catch (err) {
+            setActionError(err.message || "No se pudo actualizar la épica.");
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    const handleDeleteEpic = async () => {
+        if (!epicId) return;
+        const confirmed = window.confirm(
+            "¿Seguro que deseas eliminar esta épica? Se eliminarán también sus historias y tareas."
+        );
+        if (!confirmed) return;
+
+        setSubmitting(true);
+        setActionError("");
+        try {
+            await apiClient.delete(`/epics/${epicId}`);
+            navigate(resolvedProjectId ? `/my-projects/${resolvedProjectId}` : "/my-projects");
+        } catch (err) {
+            setActionError(err.message || "No se pudo eliminar la épica.");
+            setSubmitting(false);
+        }
+    };
 
     const handleCreateStory = async (e) => {
         e.preventDefault();
         if (!storyName.trim() || !epicId) return;
         setSubmitting(true);
+        setActionError("");
 
-        const { error } = await supabase.from("stories").insert([
-            {
-                epic_id: epicId,
+        try {
+            await apiClient.post(`/epics/${epicId}/stories`, {
                 name: storyName.trim(),
                 description: storyDesc.trim() || "Sin descripción",
                 icon: "📝",
-                owner: user?._id || null,
-                assigned_to: user?._id ? [String(user._id)] : [],
                 status: storyStatus,
                 points: Number(storyPoints) || 0,
-            },
-        ]);
+            });
 
-        if (!error) {
             setStoryName("");
             setStoryDesc("");
             setShowStoryForm(false);
-            refetchStories();
+            refetchStories({ silent: true });
+        } catch (err) {
+            setActionError(err.message || "No se pudo crear la historia.");
+        } finally {
+            setSubmitting(false);
         }
-        setSubmitting(false);
     };
 
     return (
@@ -61,15 +151,16 @@ export const Epic = () => {
                     <Link to="/home">Panel</Link>
                     <span>/</span>
                     <Link to="/my-projects">Mis Proyectos</Link>
-                    {projectId && (
+                    {resolvedProjectId && (
                         <>
                             <span>/</span>
-                            <Link to={`/my-projects/${projectId}`}>Proyecto</Link>
+                            <Link to={`/my-projects/${resolvedProjectId}`}>Proyecto</Link>
                         </>
                     )}
                     <span>/</span>
                     <span className="current">{epic?.name || "Épica"}</span>
                 </nav>
+                {actionError && <div className="form-error-banner">{actionError}</div>}
                 {loadingEpics ? (
                     <LoadingScreen inline message="Cargando detalles de la épica..." />
                 ) : (
@@ -85,14 +176,93 @@ export const Epic = () => {
                                 </div>
                             )}
                         </div>
-                        <button
-                            type="button"
-                            className="btn-primary"
-                            onClick={() => setShowStoryForm(!showStoryForm)}
-                        >
-                            {showStoryForm ? "Cancelar" : "+ Nueva Historia"}
-                        </button>
+                        <div className="hero-actions-group">
+                            {epic && (
+                                <>
+                                    <button
+                                        type="button"
+                                        className="btn-hero-secondary"
+                                        onClick={handleOpenEditEpic}
+                                        disabled={submitting}
+                                    >
+                                        {showEditEpic ? "Cancelar edición" : "Editar"}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn-hero-danger"
+                                        onClick={handleDeleteEpic}
+                                        disabled={submitting}
+                                    >
+                                        Eliminar
+                                    </button>
+                                </>
+                            )}
+                            <button
+                                type="button"
+                                className="btn-primary"
+                                onClick={() => {
+                                    setShowEditEpic(false);
+                                    setActionError("");
+                                    setShowStoryForm(!showStoryForm);
+                                }}
+                            >
+                                {showStoryForm ? "Cancelar" : "+ Nueva Historia"}
+                            </button>
+                        </div>
                     </div>
+                )}
+
+                {showEditEpic && (
+                    <form className="creation-card-form" onSubmit={handleUpdateEpic}>
+                        <h3>Editar Épica</h3>
+                        <div className="form-row-grid">
+                            <div className="form-field">
+                                <label>Ícono</label>
+                                <select
+                                    value={editEpicIcon}
+                                    onChange={(e) => setEditEpicIcon(e.target.value)}
+                                >
+                                    <option value="📌">📌 General</option>
+                                    <option value="⚡">⚡ Funcionalidad</option>
+                                    <option value="📊">📊 Reportes</option>
+                                    <option value="🔒">🔒 Seguridad</option>
+                                    <option value="🎨">🎨 Interfaz</option>
+                                    <option value="🔐">🔐 Autenticación</option>
+                                    <option value="✅">✅ Tareas</option>
+                                </select>
+                            </div>
+                            <div className="form-field">
+                                <label>Nombre de la Épica</label>
+                                <input
+                                    type="text"
+                                    value={editEpicName}
+                                    onChange={(e) => setEditEpicName(e.target.value)}
+                                    required
+                                />
+                            </div>
+                        </div>
+                        <div className="form-field">
+                            <label>Descripción</label>
+                            <input
+                                type="text"
+                                value={editEpicDesc}
+                                onChange={(e) => setEditEpicDesc(e.target.value)}
+                                required
+                            />
+                        </div>
+                        <div className="form-actions-row">
+                            <button type="submit" className="btn-primary" disabled={submitting}>
+                                {submitting ? "Guardando..." : "Guardar Cambios"}
+                            </button>
+                            <button
+                                type="button"
+                                className="btn-outline"
+                                onClick={() => setShowEditEpic(false)}
+                            >
+                                Cancelar
+                            </button>
+                        </div>
+                    </form>
                 )}
 
                 {showStoryForm && (
@@ -169,7 +339,7 @@ export const Epic = () => {
                                     key={story._id}
                                     story={story}
                                     epicId={epicId}
-                                    projectId={projectId}
+                                    projectId={resolvedProjectId}
                                 />
                             ))}
                         </div>

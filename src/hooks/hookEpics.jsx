@@ -1,40 +1,46 @@
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "../utils/supabase";
+import { useAuth } from "../auth/useAuth";
+import { apiClient } from "../services/apiClient";
 
 export const useFetchEpics = (projectId) => {
+    const { isAuthenticated } = useAuth();
     const [state, setState] = useState({
         data: [],
+        meta: null,
         loading: true,
     });
 
-    const fetchEpics = useCallback(async () => {
-        if (!projectId) {
-            setState({ data: [], loading: false });
+    const fetchEpics = useCallback(async ({ silent = false } = {}) => {
+        if (!projectId || !isAuthenticated) {
+            setState({ data: [], meta: null, loading: false });
             return;
         }
 
-        setState((prev) => ({ ...prev, loading: true }));
+        if (!silent) {
+            setState((prev) => ({ ...prev, loading: true }));
+        }
+
         try {
-            const { data, error } = await supabase
-                .from("epics")
-                .select("*")
-                .eq("project_id", projectId)
-                .order("created_at", { ascending: true });
+            const { data = [], meta = null } = await apiClient.get(
+                `/projects/${projectId}/epics?page=1&limit=100`
+            );
 
-            if (error) throw error;
-
-            const normalized = (data || []).map((epic) => ({
+            const normalized = data.map((epic) => ({
                 ...epic,
                 _id: epic.id,
                 project: epic.project_id,
             }));
 
-            setState({ data: normalized, loading: false });
+            setState({ data: normalized, meta, loading: false });
         } catch (err) {
             console.error(err);
-            setState({ data: [], loading: false });
+            setState((prev) => ({
+                data: silent ? prev.data : [],
+                meta: silent ? prev.meta : null,
+                loading: false,
+            }));
         }
-    }, [projectId]);
+    }, [projectId, isAuthenticated]);
 
     useEffect(() => {
         fetchEpics();

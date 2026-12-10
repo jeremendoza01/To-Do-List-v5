@@ -2,15 +2,30 @@ import { useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { HiChevronUp, HiChevronDown } from "react-icons/hi";
 import { useAuth } from "../auth/useAuth";
+import { useRealtimeEvent } from "../realtime/useRealtime";
+import { apiClient } from "../services/apiClient";
+import { getTaskStatusMeta } from "../utils/statusHelpers";
 import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
 import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
-import { supabase } from "../utils/supabase";
-import { fetchUserScope } from "../utils/userScope";
 import "./styles/styles-Dashboard.css";
 
+const DASHBOARD_EVENTS = [
+    "PROJECT_CREATED",
+    "PROJECT_UPDATED",
+    "PROJECT_DELETED",
+    "EPIC_CREATED",
+    "EPIC_UPDATED",
+    "EPIC_DELETED",
+    "STORY_CREATED",
+    "STORY_UPDATED",
+    "STORY_DELETED",
+    "TASK_CREATED",
+    "TASK_UPDATED",
+    "TASK_DELETED",
+];
+
 export const Dashboard = () => {
-    const { user, isLoading } = useAuth();
-    const userId = user?._id || user?.id;
+    const { user, isAuthenticated, isLoading } = useAuth();
 
     const [projects, setProjects] = useState([]);
     const [epics, setEpics] = useState([]);
@@ -22,43 +37,67 @@ export const Dashboard = () => {
     const [filter, setFilter] = useState("all");
     const [isTasksCollapsed, setIsTasksCollapsed] = useState(false);
 
-    const fetchDashboardData = useCallback(async () => {
-        setLoadingData(true);
-        try {
-            const scope = await fetchUserScope(userId, { epics: true, stories: true, tasks: true });
+    const fetchDashboardData = useCallback(
+        async ({ silent = false } = {}) => {
+            if (!isAuthenticated) {
+                setLoadingData(false);
+                return;
+            }
 
-            setProjects(scope.projects);
-            setEpics(scope.epics);
-            setStories(scope.stories);
-            setTasks(scope.tasks);
-        } catch (err) {
-            console.error("Error al cargar datos del panel:", err);
-        } finally {
-            setLoadingData(false);
-        }
-    }, [userId]);
+            if (!silent) {
+                setLoadingData(true);
+            }
+
+            try {
+                const { data } = await apiClient.get("/dashboard");
+                setProjects(data?.projects || []);
+                setEpics(data?.epics || []);
+                setStories(data?.stories || []);
+                setTasks(data?.tasks || []);
+            } catch (err) {
+                console.error("Error al cargar datos del panel:", err);
+            } finally {
+                if (!silent) {
+                    setLoadingData(false);
+                }
+            }
+        },
+        [isAuthenticated]
+    );
 
     useEffect(() => {
         fetchDashboardData();
     }, [fetchDashboardData]);
 
-    const handleToggleTask = async (task) => {
-        const { error } = await supabase
-            .from("tasks")
-            .update({ done: !task.done })
-            .eq("id", task.id);
+    useRealtimeEvent(DASHBOARD_EVENTS, () => {
+        fetchDashboardData({ silent: true });
+    });
 
-        if (!error) {
+    const handleToggleTask = async (task) => {
+        const nextDone = !task.done;
+        setTasks((prev) =>
+            prev.map((t) => (t.id === task.id ? { ...t, done: nextDone } : t))
+        );
+
+        try {
+            await apiClient.patch(`/tasks/${task.id}`, { done: nextDone });
+        } catch (err) {
+            console.error("Error al actualizar la tarea:", err);
             setTasks((prev) =>
-                prev.map((t) => (t.id === task.id ? { ...t, done: !t.done } : t))
+                prev.map((t) => (t.id === task.id ? { ...t, done: task.done } : t))
             );
         }
     };
 
     const handleDeleteTask = async (taskId) => {
-        const { error } = await supabase.from("tasks").delete().eq("id", taskId);
-        if (!error) {
-            setTasks((prev) => prev.filter((t) => t.id !== taskId));
+        const previousTasks = tasks;
+        setTasks((prev) => prev.filter((t) => t.id !== taskId));
+
+        try {
+            await apiClient.delete(`/tasks/${taskId}`);
+        } catch (err) {
+            console.error("Error al eliminar la tarea:", err);
+            setTasks(previousTasks);
         }
     };
 
@@ -232,10 +271,11 @@ export const Dashboard = () => {
                                             const parentStory = stories.find(
                                                 (s) => s.id === task.story_id
                                             );
+                                            const taskStatus = getTaskStatusMeta(task.done);
                                             return (
                                                 <li
                                                     key={task.id}
-                                                    className={`dashboard-task-item ${task.done ? "is-done" : ""}`}
+                                                    className={`dashboard-task-item ${taskStatus.className} ${task.done ? "is-done" : ""}`}
                                                 >
                                                     <label className="task-check-label">
                                                         <input
@@ -252,14 +292,20 @@ export const Dashboard = () => {
                                                                     {task.description}
                                                                 </span>
                                                             )}
-                                                            {parentStory && (
-                                                                <Link
-                                                                    to={`/my-stories/${parentStory.id}`}
-                                                                    className="task-story-badge"
-                                                                >
-                                                                    Historia: {parentStory.name}
-                                                                </Link>
-                                                            )}
+                                                            <div className="task-badges-row">
+                                                                <span className={`status-badge ${taskStatus.className}`}>
+                                                                    <span className="status-dot" />
+                                                                    {taskStatus.label}
+                                                                </span>
+                                                                {parentStory && (
+                                                                    <Link
+                                                                        to={`/my-stories/${parentStory.id}`}
+                                                                        className="task-story-badge"
+                                                                    >
+                                                                        Historia: {parentStory.name}
+                                                                    </Link>
+                                                                )}
+                                                            </div>
                                                         </div>
                                                     </label>
                                                     <button

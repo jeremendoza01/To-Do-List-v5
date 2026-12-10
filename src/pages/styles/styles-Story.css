@@ -84,6 +84,13 @@
     text-align: left;
 }
 
+.p-estado-badge-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
 .div-historia {
     background-color: var(--card-bg);
     border: 1px solid var(--border-color);

@@ -1,35 +1,41 @@
-import { useEffect, useState } from "react";
-import { supabase } from "../utils/supabase";
+import { useEffect, useMemo, useState } from "react";
+import { useAuth } from "../auth/useAuth";
+import { apiClient } from "../services/apiClient";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const useFetchUsersById = (usersIds) => {
+    const { isAuthenticated } = useAuth();
     const [state, setState] = useState({
         data: [],
         loading: true,
     });
 
-    useEffect(() => {
-        const fetchMembers = async () => {
-            const idsArray = (Array.isArray(usersIds) ? usersIds : [usersIds])
-                .filter(Boolean)
-                .filter((id) => UUID_REGEX.test(String(id)));
+    const idsQuery = useMemo(() => {
+        const list = (Array.isArray(usersIds) ? usersIds : [usersIds])
+            .filter(Boolean)
+            .map((id) => String(id).trim())
+            .filter((id) => UUID_REGEX.test(id));
 
-            if (idsArray.length === 0) {
+        return [...new Set(list)].join(",");
+    }, [usersIds]);
+
+    useEffect(() => {
+        let cancelled = false;
+
+        const fetchMembers = async () => {
+            if (!idsQuery || !isAuthenticated) {
                 setState({ data: [], loading: false });
                 return;
             }
 
+            setState((prev) => ({ ...prev, loading: true }));
             try {
-                const { data, error } = await supabase
-                    .from("users")
-                    .select("id, username, email, first_name, last_name")
-                    .in("id", idsArray);
+                const { data = [] } = await apiClient.get(
+                    `/users?ids=${encodeURIComponent(idsQuery)}`
+                );
 
-                if (error || !data) {
-                    setState({ data: [], loading: false });
-                    return;
-                }
+                if (cancelled) return;
 
                 const mapped = data.map((u) => ({
                     _id: u.id,
@@ -45,16 +51,18 @@ export const useFetchUsersById = (usersIds) => {
                 setState({ data: mapped, loading: false });
             } catch (error) {
                 console.error(error);
-                setState({ data: [], loading: false });
+                if (!cancelled) {
+                    setState({ data: [], loading: false });
+                }
             }
         };
 
-        if (usersIds) {
-            fetchMembers();
-        } else {
-            setState({ data: [], loading: false });
-        }
-    }, [usersIds]);
+        fetchMembers();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [idsQuery, isAuthenticated]);
 
     return state;
 };

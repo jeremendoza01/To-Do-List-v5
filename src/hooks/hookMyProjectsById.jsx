@@ -1,32 +1,29 @@
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "../utils/supabase";
 import { useAuth } from "../auth/useAuth";
-import { canAccessProject } from "../utils/userScope";
+import { apiClient } from "../services/apiClient";
 
 export const useFetchProjectsById = (projectId) => {
-    const { user } = useAuth();
-    const userId = user?._id || user?.id;
+    const { isAuthenticated } = useAuth();
     const [state, setState] = useState({
         data: null,
         loading: true,
+        error: null,
     });
 
-    const fetchProject = useCallback(async () => {
-        if (!projectId || !userId) {
-            setState({ data: null, loading: false });
+    const fetchProject = useCallback(async ({ silent = false } = {}) => {
+        if (!projectId || !isAuthenticated) {
+            setState({ data: null, loading: false, error: null });
             return;
         }
 
-        setState((prev) => ({ ...prev, loading: true }));
-        try {
-            const { data, error } = await supabase
-                .from("projects")
-                .select("*")
-                .eq("id", projectId)
-                .maybeSingle();
+        if (!silent) {
+            setState((prev) => ({ ...prev, loading: true, error: null }));
+        }
 
-            if (error || !data || !canAccessProject(data, userId)) {
-                setState({ data: null, loading: false });
+        try {
+            const { data } = await apiClient.get(`/projects/${projectId}`);
+            if (!data) {
+                setState({ data: null, loading: false, error: null });
                 return;
             }
 
@@ -37,11 +34,12 @@ export const useFetchProjectsById = (projectId) => {
                     members: data.members || [],
                 },
                 loading: false,
+                error: null,
             });
-        } catch {
-            setState({ data: null, loading: false });
+        } catch (error) {
+            setState({ data: null, loading: false, error: error.message });
         }
-    }, [projectId, userId]);
+    }, [projectId, isAuthenticated]);
 
     useEffect(() => {
         fetchProject();

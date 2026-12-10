@@ -7,7 +7,7 @@
 .story-card {
     background-color: var(--card-bg);
     border: 1px solid var(--border-color);
-    border-left: 5px solid var(--primary);
+    border-left: 5px solid var(--status-todo-accent);
     border-radius: 12px;
     padding: 20px 22px;
     min-height: 175px;
@@ -19,30 +19,74 @@
     cursor: pointer;
 }
 
+.story-card.status-todo {
+    border-left-color: var(--status-todo-accent);
+}
+
+.story-card.status-progress {
+    border-left-color: var(--status-progress-accent);
+}
+
+.story-card.status-done {
+    border-left-color: var(--status-done-accent);
+}
+
 .story-card:hover {
     box-shadow: var(--shadow-md);
     transform: translateY(-4px);
     border-color: var(--primary);
 }
 
+.story-card.status-todo:hover {
+    border-color: var(--status-todo-accent);
+}
+
+.story-card.status-progress:hover {
+    border-color: var(--status-progress-accent);
+}
+
+.story-card.status-done:hover {
+    border-color: var(--status-done-accent);
+}
+
 .story-card-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
+    gap: 10px;
+    margin-bottom: 12px;
 }
 
 .story-icon {
-    font-size: 1.4rem;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    border: 1px solid transparent;
+    flex-shrink: 0;
+}
+
+.story-icon.status-todo {
+    background-color: var(--status-todo-bg);
+    border-color: var(--status-todo-border);
+}
+
+.story-icon.status-progress {
+    background-color: var(--status-progress-bg);
+    border-color: var(--status-progress-border);
+}
+
+.story-icon.status-done {
+    background-color: var(--status-done-bg);
+    border-color: var(--status-done-border);
 }
 
 .story-status-pill {
     font-size: 0.76rem;
     font-weight: 700;
-    background-color: var(--primary-light);
-    color: var(--primary-text);
-    padding: 4px 10px;
-    border-radius: 999px;
 }
 
 .name {
