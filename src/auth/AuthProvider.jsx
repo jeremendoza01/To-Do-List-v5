@@ -70,6 +70,7 @@ export const AuthProvider = ({ children }) => {
     useEffect(() => {
         // Limpia restos de sesiones antiguas basadas en localStorage
         try {
+            localStorage.removeItem("token");
             localStorage.removeItem("authToken");
             localStorage.removeItem("user");
         } catch {
