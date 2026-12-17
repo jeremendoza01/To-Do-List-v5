@@ -406,6 +406,7 @@
 /* Área de contenido */
 .shell-main {
     flex: 1;
+    min-width: 0;
     padding: 26px 28px 56px;
     width: 100%;
     max-width: 1380px;

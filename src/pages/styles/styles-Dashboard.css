@@ -55,14 +55,23 @@
     border-radius: 16px;
     padding: 22px 24px;
     box-shadow: var(--shadow-sm);
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
 }
 
 .ta-card-header {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+    flex-wrap: wrap;
     gap: 12px;
     margin-bottom: 18px;
+}
+
+.ta-card-header > div {
+    min-width: 0;
+    flex: 1 1 180px;
 }
 
 .ta-card-title {
@@ -83,7 +92,7 @@
 /* Bento Superior (7 cols izq / 5 cols der) */
 .dash-bento-top {
     display: grid;
-    grid-template-columns: 7fr 5fr;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     gap: 20px;
     margin-bottom: 22px;
     align-items: stretch;
@@ -93,6 +102,8 @@
     display: flex;
     flex-direction: column;
     gap: 20px;
+    min-width: 0;
+    max-width: 100%;
 }
 
 /* Grid 2x2 de KPIs estilo TailAdmin */
@@ -100,6 +111,7 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
+    min-width: 0;
 }
 
 .ta-kpi-card {
@@ -110,6 +122,7 @@
     box-shadow: var(--shadow-sm);
     display: flex;
     flex-direction: column;
+    min-width: 0;
     transition: border-color 0.18s ease, transform 0.18s ease;
 }
 
@@ -171,7 +184,9 @@
     border-radius: 999px;
     font-size: 0.74rem;
     font-weight: 600;
-    white-space: nowrap;
+    max-width: 100%;
+    white-space: normal;
+    line-height: 1.25;
 }
 
 .ta-pill-green {
@@ -208,6 +223,9 @@
     padding-top: 8px;
     min-height: 185px;
     flex: 1;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
 }
 
 .ta-chart-gridlines {
@@ -219,6 +237,7 @@
     color: var(--text-faint);
     font-variant-numeric: tabular-nums;
     user-select: none;
+    flex-shrink: 0;
 }
 
 .ta-bars-row {
@@ -393,7 +412,7 @@
 /* Grid Principal Inferior */
 .dashboard-main-grid {
     display: grid;
-    grid-template-columns: 7fr 5fr;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     gap: 20px;
     align-items: start;
 }
@@ -402,6 +421,8 @@
     display: flex;
     flex-direction: column;
     gap: 20px;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .panel-collapsed {
@@ -426,6 +447,8 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .task-count-badge {
@@ -528,6 +551,8 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    width: 100%;
+    min-width: 0;
 }
 
 .dashboard-task-item {
@@ -535,6 +560,9 @@
     justify-content: space-between;
     align-items: center;
     gap: 12px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     padding: 13px 15px;
     border: 1px solid var(--border-color);
     border-left: 3px solid var(--status-todo-accent);
@@ -568,6 +596,7 @@
     text-align: left;
     flex: 1;
     min-width: 0;
+    max-width: 100%;
 }
 
 .task-check-label input[type="checkbox"] {
@@ -583,7 +612,9 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    flex: 1;
     min-width: 0;
+    max-width: 100%;
 }
 
 .task-title {
@@ -591,6 +622,7 @@
     color: var(--text-main);
     font-size: 0.92rem;
     overflow-wrap: anywhere;
+    max-width: 100%;
 }
 
 .task-desc {
@@ -598,6 +630,7 @@
     color: var(--text-muted);
     margin-top: 2px;
     overflow-wrap: anywhere;
+    max-width: 100%;
 }
 
 .task-badges-row {
@@ -606,21 +639,23 @@
     flex-wrap: wrap;
     gap: 6px;
     margin-top: 7px;
+    width: 100%;
     max-width: 100%;
+    min-width: 0;
 }
 
 .task-story-badge {
     display: inline-block;
     max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
     font-size: 0.74rem;
     font-weight: 600;
     color: var(--primary-text);
     background-color: var(--primary-light);
     padding: 3px 9px;
-    border-radius: 999px;
+    border-radius: 10px;
     text-decoration: none;
 }
 
@@ -661,6 +696,9 @@
     display: flex;
     align-items: center;
     gap: 12px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     padding: 12px 14px;
     border-radius: 12px;
     background: var(--surface-subtle);
@@ -683,8 +721,12 @@
 }
 
 .dashboard-project-item strong {
+    display: block;
     font-size: 0.92rem;
     color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .dashboard-project-item p {
@@ -724,6 +766,9 @@
     display: flex;
     align-items: center;
     gap: 12px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     padding: 12px 14px;
     border-radius: 12px;
     border: 1px solid var(--border-color);
@@ -731,6 +776,11 @@
     color: var(--text-main);
     transition: all 0.18s ease;
     text-align: left;
+}
+
+.quick-link-card > div {
+    min-width: 0;
+    flex: 1;
 }
 
 .quick-link-card:hover {
@@ -781,7 +831,7 @@
 @media (max-width: 1120px) {
     .dash-bento-top,
     .dashboard-main-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -834,7 +884,7 @@
     }
 
     .ta-card {
-        padding: 18px 16px;
+        padding: 16px 14px;
     }
 
     .dash-gauge-top {
@@ -851,21 +901,30 @@
 
     .task-filters {
         width: 100%;
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
     }
 
     .filter-btn {
-        padding: 7px 6px;
-        font-size: 0.76rem;
+        flex: 1 1 auto;
+        padding: 7px 8px;
+        font-size: 0.78rem;
         text-align: center;
-        white-space: nowrap;
+        white-space: normal;
+        line-height: 1.25;
     }
 
     .dashboard-task-item {
         flex-direction: column;
-        align-items: flex-start;
-        padding: 12px 13px;
+        align-items: stretch;
+        padding: 12px 12px;
+        gap: 10px;
+    }
+
+    .task-check-label {
+        flex: none;
+        width: 100%;
     }
 
     .task-delete-btn {
@@ -875,7 +934,7 @@
 
 @media (max-width: 480px) {
     .dash-kpi-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .ta-bar-chart {

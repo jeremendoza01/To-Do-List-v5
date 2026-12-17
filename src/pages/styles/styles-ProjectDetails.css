@@ -30,6 +30,11 @@
     background: linear-gradient(90deg, var(--primary) 0%, #7592ff 100%);
 }
 
+.project-hero-banner > div {
+    min-width: 0;
+    flex: 1 1 240px;
+}
+
 .project-name {
     margin: 0 0 4px;
     font-size: 1.55rem;
@@ -63,6 +68,8 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .meta-title {
@@ -106,7 +113,12 @@
         margin-bottom: 16px;
     }
 
-    .project-name {
+    .project-hero-banner > div {
+    min-width: 0;
+    flex: 1 1 240px;
+}
+
+.project-name {
         font-size: 1.32rem;
     }
 

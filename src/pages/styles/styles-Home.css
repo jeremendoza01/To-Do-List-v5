@@ -109,6 +109,8 @@
     border: 1px solid var(--border-color);
     border-radius: 16px;
     padding: 26px 24px;
+    min-width: 0;
+    max-width: 100%;
     box-shadow: var(--shadow-sm);
     display: flex;
     flex-direction: column;

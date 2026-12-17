@@ -125,6 +125,7 @@
     flex-direction: column;
     align-items: flex-start;
     flex: 1;
+    min-width: 0;
 }
 
 .auth-switch-text {

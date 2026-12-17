@@ -2,6 +2,8 @@
     text-decoration: none;
     color: inherit;
     display: block;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .story-card {
@@ -11,6 +13,8 @@
     border-radius: 16px;
     padding: 20px 22px;
     min-height: 178px;
+    min-width: 0;
+    max-width: 100%;
     display: flex;
     flex-direction: column;
     justify-content: space-between;

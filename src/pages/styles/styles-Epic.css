@@ -30,6 +30,11 @@
     background: linear-gradient(90deg, #7c3aed 0%, var(--primary) 100%);
 }
 
+.div-epic > div {
+    min-width: 0;
+    flex: 1 1 240px;
+}
+
 .div-name-epic {
     text-align: left;
 }

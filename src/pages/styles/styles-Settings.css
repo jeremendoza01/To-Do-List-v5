@@ -43,12 +43,18 @@
     flex-shrink: 0;
 }
 
+.profile-header-row > div {
+    min-width: 0;
+    flex: 1;
+}
+
 .profile-display-name {
     margin: 0 0 6px;
     font-size: 1.35rem;
     font-weight: 700;
     color: var(--text-main);
     text-align: left;
+    overflow-wrap: anywhere;
 }
 
 .profile-role-badge {
@@ -77,6 +83,8 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .info-label {
