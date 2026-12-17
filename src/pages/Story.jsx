@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
 import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
 import { useFetchStoryById } from "../hooks/hookStoriesById";
 import { useFetchUsersById } from "../hooks/hookUsersById";
@@ -241,9 +240,7 @@ export const Story = () => {
     };
 
     return (
-        <>
-            <NavbarLogged />
-            <div className="container-story">
+        <div className="container-story">
                 <nav className="breadcrumb-nav">
                     <Link to="/home">Panel</Link>
                     <span>/</span>
@@ -485,6 +482,5 @@ export const Story = () => {
                     </div>
                 )}
             </div>
-        </>
     );
 };

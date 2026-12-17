@@ -1,6 +1,5 @@
 import { useState } from "react";
 import ProjectCard from "../components/ProyectCard/ProyectCard";
-import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
 import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
 import "./styles/styles-MyProjects.css";
 import { useFetchProjects } from "../hooks/hookMyProjects";
@@ -62,9 +61,7 @@ export const MyProjects = () => {
     };
 
     return (
-        <>
-            <NavbarLogged />
-            <div className="page-container">
+        <div className="page-container">
                 <div className="page-header-card">
                     <div>
                         <h1 className="page-title">Mis Proyectos</h1>
@@ -167,6 +164,5 @@ export const MyProjects = () => {
                     </div>
                 )}
             </div>
-        </>
     );
 };

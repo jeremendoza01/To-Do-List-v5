@@ -1,7 +1,8 @@
 .container-epic {
-    max-width: 1200px;
-    margin: 28px auto 60px;
-    padding: 0 20px;
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0;
 }
 
 .div-epic {
@@ -10,17 +11,23 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 16px;
-    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-    color: #ffffff;
-    padding: 28px 32px;
-    border-radius: 14px;
-    box-shadow: 0 8px 20px rgba(23, 162, 184, 0.2);
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    padding: 24px 26px;
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
     margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
 }
 
-.div-epic .btn-primary {
-    background-color: #ffffff;
-    color: var(--primary-dark);
+.div-epic::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, #7c3aed 0%, var(--primary) 100%);
 }
 
 .div-name-epic {
@@ -28,35 +35,38 @@
 }
 
 .h2-descripcion {
-    margin: 0 0 6px;
-    font-size: 1.75rem;
-    color: #ffffff;
+    margin: 0 0 4px;
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text-main);
     text-align: left;
 }
 
 .div-name-epic p {
     margin: 0;
-    font-size: 1rem;
-    color: rgba(255, 255, 255, 0.92);
+    font-size: 0.92rem;
+    color: var(--text-muted);
     text-align: left;
 }
 
 .div-stories {
-    margin-top: 28px;
+    margin-top: 24px;
 }
 
 .h3-historias {
-    font-size: 1.3rem;
+    font-size: 1.12rem;
+    font-weight: 700;
     color: var(--text-main);
-    border-bottom: 2px solid var(--primary);
+    border-bottom: 1px solid var(--border-color);
     padding-bottom: 10px;
-    margin-bottom: 20px;
+    margin: 0 0 18px;
 }
 
 .link-story {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 20px;
+    gap: 18px;
     padding: 0;
     list-style: none;
 }

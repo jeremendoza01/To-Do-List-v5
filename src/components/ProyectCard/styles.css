@@ -7,46 +7,54 @@
 .card-project {
     background-color: var(--card-bg);
     border: 1px solid var(--border-color);
-    border-left: 5px solid var(--primary);
     padding: 22px;
-    border-radius: 12px;
+    border-radius: 16px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    min-height: 170px;
+    min-height: 178px;
     box-shadow: var(--shadow-sm);
-    transition: all 0.2s ease;
+    transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .card-project:hover {
-    transform: translateY(-4px);
+    transform: translateY(-3px);
     box-shadow: var(--shadow-md);
     border-color: var(--primary);
 }
 
 .card-project-icon {
-    font-size: 1.8rem;
-    margin-bottom: 10px;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    margin-bottom: 14px;
 }
 
 .name-proyect {
-    margin: 0 0 8px;
-    font-size: 1.22rem;
+    margin: 0 0 6px;
+    font-size: 1.1rem;
+    font-weight: 700;
     color: var(--text-main);
     text-align: left;
 }
 
 .desc-proyect {
     margin: 0 0 16px;
-    font-size: 0.92rem;
+    font-size: 0.88rem;
     color: var(--text-muted);
     text-align: left;
-    line-height: 1.45;
+    line-height: 1.5;
 }
 
 .card-project-cta {
-    font-size: 0.88rem;
-    font-weight: 700;
-    color: var(--primary);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--primary-text);
     text-align: right;
 }

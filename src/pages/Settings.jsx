@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { HiOutlineMoon, HiOutlineSun } from "react-icons/hi";
-import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
 import { useAuth } from "../auth/useAuth";
 import { useTheme } from "../theme/useTheme";
 import "./styles/styles-Settings.css";
@@ -42,9 +41,7 @@ function Settings() {
     };
 
     return (
-        <>
-            <NavbarLogged />
-            <div className="page-container settings-page">
+        <div className="page-container settings-page">
                 <div className="page-header-card">
                     <div>
                         <h1 className="page-title">Mi Perfil y Configuración</h1>
@@ -172,7 +169,6 @@ function Settings() {
                     </div>
                 </div>
             </div>
-        </>
     );
 }
 

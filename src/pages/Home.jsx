@@ -9,7 +9,7 @@ const FEATURES = [
         title: "Organiza Proyectos y Épicas",
         description: "Estructura tu trabajo jerárquicamente en proyectos, épicas, historias de usuario y tareas.",
         stats: "Estructura ágil completa",
-        color: "#17a2b8",
+        color: "#465fff",
     },
     {
         id: 2,

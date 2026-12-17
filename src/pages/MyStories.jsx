@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from "react";
-import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
 import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
 import "../pages/styles/styles-MyStories.css";
 import { StoryCard } from "../components/StoryCard/StoryCard";
@@ -85,9 +84,7 @@ export const MyStories = () => {
     };
 
     return (
-        <>
-            <NavbarLogged />
-            <div className="page-container">
+        <div className="page-container">
                 <div className="page-header-card">
                     <div>
                         <h1 className="page-title">Historias de Usuario</h1>
@@ -216,6 +213,5 @@ export const MyStories = () => {
                     </div>
                 )}
             </div>
-        </>
     );
 };

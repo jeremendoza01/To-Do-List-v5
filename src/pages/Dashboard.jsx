@@ -1,11 +1,19 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { HiChevronUp, HiChevronDown } from "react-icons/hi";
+import {
+    HiChevronUp,
+    HiChevronDown,
+    HiOutlineFolder,
+    HiOutlineLightningBolt,
+    HiOutlineClock,
+    HiOutlineCheckCircle,
+    HiOutlinePlus,
+    HiOutlineArrowRight,
+} from "react-icons/hi";
 import { useAuth } from "../auth/useAuth";
 import { useRealtimeEvent } from "../realtime/useRealtime";
 import { apiClient } from "../services/apiClient";
 import { getTaskStatusMeta } from "../utils/statusHelpers";
-import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
 import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
 import "./styles/styles-Dashboard.css";
 
@@ -24,8 +32,12 @@ const DASHBOARD_EVENTS = [
     "TASK_DELETED",
 ];
 
+// Arco semicircular SVG inspirado en TailAdmin ("Monthly Target")
+const GAUGE_RADIUS = 96;
+const GAUGE_ARC_LENGTH = Math.PI * GAUGE_RADIUS;
+
 export const Dashboard = () => {
-    const { user, isAuthenticated, isLoading } = useAuth();
+    const { user, isLoading, isAuthenticated } = useAuth();
 
     const [projects, setProjects] = useState([]);
     const [epics, setEpics] = useState([]);
@@ -33,21 +45,13 @@ export const Dashboard = () => {
     const [tasks, setTasks] = useState([]);
     const [loadingData, setLoadingData] = useState(true);
 
-    // Filtro y estado de contracción del tablero de tareas
     const [filter, setFilter] = useState("all");
     const [isTasksCollapsed, setIsTasksCollapsed] = useState(false);
 
     const fetchDashboardData = useCallback(
         async ({ silent = false } = {}) => {
-            if (!isAuthenticated) {
-                setLoadingData(false);
-                return;
-            }
-
-            if (!silent) {
-                setLoadingData(true);
-            }
-
+            if (!isAuthenticated) return;
+            if (!silent) setLoadingData(true);
             try {
                 const { data } = await apiClient.get("/dashboard");
                 setProjects(data?.projects || []);
@@ -57,9 +61,7 @@ export const Dashboard = () => {
             } catch (err) {
                 console.error("Error al cargar datos del panel:", err);
             } finally {
-                if (!silent) {
-                    setLoadingData(false);
-                }
+                if (!silent) setLoadingData(false);
             }
         },
         [isAuthenticated]
@@ -74,41 +76,71 @@ export const Dashboard = () => {
     });
 
     const handleToggleTask = async (task) => {
-        const nextDone = !task.done;
-        setTasks((prev) =>
-            prev.map((t) => (t.id === task.id ? { ...t, done: nextDone } : t))
-        );
-
         try {
-            await apiClient.patch(`/tasks/${task.id}`, { done: nextDone });
-        } catch (err) {
-            console.error("Error al actualizar la tarea:", err);
+            const { data: updated } = await apiClient.patch(`/tasks/${task.id}`, {
+                done: !task.done,
+            });
             setTasks((prev) =>
-                prev.map((t) => (t.id === task.id ? { ...t, done: task.done } : t))
+                prev.map((t) =>
+                    t.id === task.id ? { ...t, ...(updated || { done: !task.done }) } : t
+                )
             );
+        } catch (err) {
+            console.error("Error al actualizar tarea:", err);
         }
     };
 
     const handleDeleteTask = async (taskId) => {
-        const previousTasks = tasks;
-        setTasks((prev) => prev.filter((t) => t.id !== taskId));
-
         try {
             await apiClient.delete(`/tasks/${taskId}`);
+            setTasks((prev) => prev.filter((t) => t.id !== taskId));
         } catch (err) {
-            console.error("Error al eliminar la tarea:", err);
-            setTasks(previousTasks);
+            console.error("Error al eliminar tarea:", err);
         }
     };
 
+    // Estadísticas por proyecto para el gráfico de barras vertical
+    const projectBars = useMemo(() => {
+        if (!projects.length) return [];
+
+        const epicToProject = new Map(epics.map((e) => [e.id, e.project_id]));
+        const storyToProject = new Map(
+            stories.map((s) => [s.id, epicToProject.get(s.epic_id)])
+        );
+
+        const statsByProject = new Map(
+            projects.map((p) => [p.id, { total: 0, done: 0 }])
+        );
+
+        for (const task of tasks) {
+            const projId = storyToProject.get(task.story_id);
+            if (!projId || !statsByProject.has(projId)) continue;
+            const entry = statsByProject.get(projId);
+            entry.total += 1;
+            if (task.done) entry.done += 1;
+        }
+
+        return projects.slice(0, 6).map((proj) => {
+            const st = statsByProject.get(proj.id) || { total: 0, done: 0 };
+            const percent = st.total > 0 ? Math.round((st.done / st.total) * 100) : 0;
+            const shortLabel =
+                proj.name.length > 12 ? `${proj.name.slice(0, 11)}…` : proj.name;
+            return {
+                id: proj.id,
+                name: proj.name,
+                shortLabel,
+                total: st.total,
+                done: st.done,
+                percent,
+            };
+        });
+    }, [projects, epics, stories, tasks]);
+
     if (isLoading || loadingData) {
         return (
-            <>
-                <NavbarLogged />
-                <div className="dashboard-wrapper">
-                    <LoadingScreen inline message="Preparando tu panel..." />
-                </div>
-            </>
+            <div className="dashboard-wrapper">
+                <LoadingScreen inline message="Preparando tu panel..." />
+            </div>
         );
     }
 
@@ -141,265 +173,401 @@ export const Dashboard = () => {
         month: "long",
     });
 
+    const gaugeOffset = GAUGE_ARC_LENGTH * (1 - progressPercent / 100);
+
     return (
-        <>
-            <NavbarLogged />
-            <div className="dashboard-wrapper">
-                {/* Banner de bienvenida limpio y responsivo */}
-                <section className="dashboard-hero">
-                    <div className="dashboard-hero-text">
-                        <span className="dashboard-date">{todayFormatted}</span>
-                        <h1 className="dashboard-title">¡Hola, {displayName}! 👋</h1>
-                        <p className="dashboard-subtitle">
-                            Supervisa el avance de tus proyectos, historias de usuario y tareas activas.
-                        </p>
-                    </div>
-                    <div className="dashboard-hero-summary">
-                        <div className="hero-stat-pill">
-                            <span className="hero-stat-num">{pendingTasksCount}</span>
-                            <span className="hero-stat-text">Tareas pendientes</span>
-                        </div>
-                        <div className="hero-stat-pill">
-                            <span className="hero-stat-num">{progressPercent}%</span>
-                            <span className="hero-stat-text">Avance global</span>
-                        </div>
-                    </div>
-                </section>
+        <div className="dashboard-wrapper">
+            {/* Encabezado limpio estilo SaaS */}
+            <header className="dash-greeting-row">
+                <div>
+                    <span className="dash-date-label">{todayFormatted}</span>
+                    <h1 className="dash-greeting-title">¡Hola, {displayName}!</h1>
+                    <p className="dash-greeting-sub">
+                        Resumen en tiempo real de tus proyectos, historias de usuario y tareas activas.
+                    </p>
+                </div>
+                <div className="dash-greeting-actions">
+                    <Link to="/my-stories" className="btn-outline">
+                        Ver Historias
+                    </Link>
+                    <Link to="/my-projects" className="btn-primary">
+                        <HiOutlinePlus /> Nuevo Proyecto
+                    </Link>
+                </div>
+            </header>
 
-                {/* Tarjetas de métricas clave (KPIs) */}
-                <section className="dashboard-kpi-grid">
-                    <div className="kpi-card kpi-blue">
-                        <span className="kpi-label">Proyectos Activos</span>
-                        <strong className="kpi-value">{projects.length}</strong>
-                        <span className="kpi-footer">{epics.length} épicas registradas</span>
-                    </div>
-                    <div className="kpi-card kpi-purple">
-                        <span className="kpi-label">Historias en Curso</span>
-                        <strong className="kpi-value">{storiesInProgress}</strong>
-                        <span className="kpi-footer">
-                            {storiesTodo} por hacer · {storiesDone} finalizadas
-                        </span>
-                    </div>
-                    <div className="kpi-card kpi-orange">
-                        <span className="kpi-label">Tareas Pendientes</span>
-                        <strong className="kpi-value">{pendingTasksCount}</strong>
-                        <span className="kpi-footer">Por completar</span>
-                    </div>
-                    <div className="kpi-card kpi-green">
-                        <span className="kpi-label">Tareas Completadas</span>
-                        <strong className="kpi-value">
-                            {completedTasksCount} / {tasks.length}
-                        </strong>
-                        <span className="kpi-footer">{progressPercent}% del total completado</span>
-                    </div>
-                </section>
-
-                {/* Barra de progreso general */}
-                <section className="dashboard-progress-card">
-                    <div className="progress-header">
-                        <span>Nivel de cumplimiento de tareas</span>
-                        <strong>{progressPercent}%</strong>
-                    </div>
-                    <div className="progress-bar-bg">
-                        <div
-                            className="progress-bar-fill"
-                            style={{ width: `${progressPercent}%` }}
-                        />
-                    </div>
-                </section>
-
-                {/* Contenido principal en 2 columnas */}
-                <div className="dashboard-main-grid">
-                    {/* Columna izquierda: Tablero de tareas contraíble */}
-                    <section className={`dashboard-panel ${isTasksCollapsed ? "panel-collapsed" : ""}`}>
-                        <div className="panel-header">
-                            <div className="panel-title-group">
-                                <h2>Tablero de Tareas</h2>
-                                <span className="task-count-badge">
-                                    {pendingTasksCount} pendientes · {completedTasksCount} listas
+            {/* Bento Superior estilo TailAdmin: Izquierda (KPIs + Gráfico Barras) | Derecha (Gauge Avance Global) */}
+            <div className="dash-bento-top">
+                <div className="dash-bento-left">
+                    {/* Grid 2x2 de KPIs minimalistas */}
+                    <section className="dash-kpi-grid">
+                        <div className="ta-kpi-card">
+                            <div className="ta-kpi-icon-box">
+                                <HiOutlineFolder />
+                            </div>
+                            <span className="ta-kpi-label">Proyectos Activos</span>
+                            <div className="ta-kpi-bottom">
+                                <strong className="ta-kpi-value">{projects.length}</strong>
+                                <span className="ta-pill ta-pill-indigo">
+                                    {epics.length} épicas
                                 </span>
                             </div>
-                            <button
-                                type="button"
-                                className="collapse-toggle-btn"
-                                onClick={() => setIsTasksCollapsed((prev) => !prev)}
-                                aria-expanded={!isTasksCollapsed}
-                            >
-                                {isTasksCollapsed ? (
-                                    <>
-                                        Expandir <HiChevronDown />
-                                    </>
-                                ) : (
-                                    <>
-                                        Contraer <HiChevronUp />
-                                    </>
-                                )}
-                            </button>
                         </div>
 
-                        {!isTasksCollapsed && (
-                            <div className="collapsible-panel-body">
-                                <div className="task-filters-bar">
-                                    <div className="task-filters">
-                                        <button
-                                            type="button"
-                                            className={`filter-btn ${filter === "all" ? "active" : ""}`}
-                                            onClick={() => setFilter("all")}
-                                        >
-                                            Todas ({tasks.length})
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className={`filter-btn ${filter === "pending" ? "active" : ""}`}
-                                            onClick={() => setFilter("pending")}
-                                        >
-                                            Pendientes ({pendingTasksCount})
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className={`filter-btn ${filter === "done" ? "active" : ""}`}
-                                            onClick={() => setFilter("done")}
-                                        >
-                                            Completadas ({completedTasksCount})
-                                        </button>
-                                    </div>
-                                </div>
+                        <div className="ta-kpi-card">
+                            <div className="ta-kpi-icon-box">
+                                <HiOutlineLightningBolt />
+                            </div>
+                            <span className="ta-kpi-label">Historias en Curso</span>
+                            <div className="ta-kpi-bottom">
+                                <strong className="ta-kpi-value">{storiesInProgress}</strong>
+                                <span className="ta-pill ta-pill-neutral">
+                                    {storiesTodo} por hacer · {storiesDone} listas
+                                </span>
+                            </div>
+                        </div>
 
-                                {filteredTasks.length > 0 ? (
-                                    <ul className="dashboard-task-list">
-                                        {filteredTasks.map((task) => {
-                                            const parentStory = stories.find(
-                                                (s) => s.id === task.story_id
-                                            );
-                                            const taskStatus = getTaskStatusMeta(task.done);
-                                            return (
-                                                <li
-                                                    key={task.id}
-                                                    className={`dashboard-task-item ${taskStatus.className} ${task.done ? "is-done" : ""}`}
-                                                >
-                                                    <label className="task-check-label">
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={Boolean(task.done)}
-                                                            onChange={() => handleToggleTask(task)}
-                                                        />
-                                                        <div className="task-text-group">
-                                                            <span className="task-title">
-                                                                {task.name}
-                                                            </span>
-                                                            {task.description && (
-                                                                <span className="task-desc">
-                                                                    {task.description}
-                                                                </span>
-                                                            )}
-                                                            <div className="task-badges-row">
-                                                                <span className={`status-badge ${taskStatus.className}`}>
-                                                                    <span className="status-dot" />
-                                                                    {taskStatus.label}
-                                                                </span>
-                                                                {parentStory && (
-                                                                    <Link
-                                                                        to={`/my-stories/${parentStory.id}`}
-                                                                        className="task-story-badge"
-                                                                    >
-                                                                        Historia: {parentStory.name}
-                                                                    </Link>
-                                                                )}
-                                                            </div>
-                                                        </div>
-                                                    </label>
-                                                    <button
-                                                        type="button"
-                                                        className="task-delete-btn"
-                                                        onClick={() => handleDeleteTask(task.id)}
-                                                        title="Eliminar tarea"
-                                                    >
-                                                        Eliminar
-                                                    </button>
-                                                </li>
-                                            );
-                                        })}
-                                    </ul>
-                                ) : (
-                                    <div className="panel-empty">
-                                        <p>No hay tareas para este filtro.</p>
-                                        <Link to="/my-stories" className="panel-link">
-                                            Ir a Mis Historias para gestionar tareas →
+                        <div className="ta-kpi-card">
+                            <div className="ta-kpi-icon-box">
+                                <HiOutlineClock />
+                            </div>
+                            <span className="ta-kpi-label">Tareas Pendientes</span>
+                            <div className="ta-kpi-bottom">
+                                <strong className="ta-kpi-value">{pendingTasksCount}</strong>
+                                <span className="ta-pill ta-pill-amber">Por completar</span>
+                            </div>
+                        </div>
+
+                        <div className="ta-kpi-card">
+                            <div className="ta-kpi-icon-box">
+                                <HiOutlineCheckCircle />
+                            </div>
+                            <span className="ta-kpi-label">Tareas Completadas</span>
+                            <div className="ta-kpi-bottom">
+                                <strong className="ta-kpi-value">
+                                    {completedTasksCount}
+                                    <span className="ta-kpi-total">/{tasks.length}</span>
+                                </strong>
+                                <span className="ta-pill ta-pill-green">
+                                    {progressPercent}% listo
+                                </span>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Gráfico de Barras estilo TailAdmin ("Progreso por Proyecto") */}
+                    <section className="ta-card dash-chart-card">
+                        <div className="ta-card-header">
+                            <div>
+                                <h2 className="ta-card-title">Progreso por Proyecto</h2>
+                                <p className="ta-card-sub">
+                                    Porcentaje de tareas completadas en cada proyecto activo
+                                </p>
+                            </div>
+                            <Link to="/my-projects" className="panel-link">
+                                Explorar <HiOutlineArrowRight />
+                            </Link>
+                        </div>
+
+                        {projectBars.length > 0 ? (
+                            <div className="ta-bar-chart">
+                                <div className="ta-chart-gridlines" aria-hidden="true">
+                                    <span>100%</span>
+                                    <span>50%</span>
+                                    <span>0%</span>
+                                </div>
+                                <div className="ta-bars-row">
+                                    {projectBars.map((bar) => (
+                                        <Link
+                                            key={bar.id}
+                                            to={`/my-projects/${bar.id}`}
+                                            className="ta-bar-col"
+                                            title={`${bar.name}: ${bar.done}/${bar.total} tareas (${bar.percent}%)`}
+                                        >
+                                            <span className="ta-bar-percent">{bar.percent}%</span>
+                                            <div className="ta-bar-track">
+                                                <div
+                                                    className="ta-bar-fill"
+                                                    style={{ height: `${Math.max(bar.percent, 6)}%` }}
+                                                />
+                                            </div>
+                                            <span className="ta-bar-label">{bar.shortLabel}</span>
                                         </Link>
-                                    </div>
-                                )}
+                                    ))}
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="panel-empty">
+                                <p>Creá tu primer proyecto para visualizar métricas por proyecto.</p>
+                            </div>
+                        )}
+                    </section>
+                </div>
+
+                {/* Derecha: Gauge Semicircular estilo TailAdmin ("Avance Global") */}
+                <section className="ta-card dash-gauge-card">
+                    <div className="dash-gauge-top">
+                        <div className="ta-card-header">
+                            <div>
+                                <h2 className="ta-card-title">Avance Global</h2>
+                                <p className="ta-card-sub">
+                                    Cumplimiento acumulado de todas tus tareas
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="ta-gauge-visual">
+                            <svg
+                                viewBox="0 0 240 142"
+                                className="ta-gauge-svg"
+                                role="img"
+                                aria-label={`Avance global ${progressPercent}%`}
+                            >
+                                <path
+                                    d="M 24 126 A 96 96 0 0 1 216 126"
+                                    fill="none"
+                                    stroke="var(--surface-subtle)"
+                                    strokeWidth="15"
+                                    strokeLinecap="round"
+                                />
+                                <path
+                                    d="M 24 126 A 96 96 0 0 1 216 126"
+                                    fill="none"
+                                    stroke="var(--primary)"
+                                    strokeWidth="15"
+                                    strokeLinecap="round"
+                                    strokeDasharray={GAUGE_ARC_LENGTH}
+                                    strokeDashoffset={gaugeOffset}
+                                    className="ta-gauge-progress"
+                                />
+                            </svg>
+                            <div className="ta-gauge-center">
+                                <strong className="ta-gauge-percent">{progressPercent}%</strong>
+                                <span className="ta-pill ta-pill-green">
+                                    {completedTasksCount} de {tasks.length} listas
+                                </span>
+                            </div>
+                        </div>
+
+                        <p className="ta-gauge-message">
+                            {tasks.length === 0
+                                ? "Todavía no tenés tareas registradas. Creá una historia para empezar."
+                                : progressPercent === 100
+                                  ? "¡Excelente trabajo! Completaste todas las tareas registradas."
+                                  : `Tenés ${pendingTasksCount} ${pendingTasksCount === 1 ? "tarea pendiente" : "tareas pendientes"} por completar. ¡Seguí así!`}
+                        </p>
+                    </div>
+
+                    <div className="ta-gauge-footer">
+                        <div className="ta-gauge-stat">
+                            <span>Proyectos</span>
+                            <strong>{projects.length}</strong>
+                        </div>
+                        <div className="ta-gauge-divider" />
+                        <div className="ta-gauge-stat">
+                            <span>Historias</span>
+                            <strong>{stories.length}</strong>
+                        </div>
+                        <div className="ta-gauge-divider" />
+                        <div className="ta-gauge-stat">
+                            <span>Pendientes</span>
+                            <strong>{pendingTasksCount}</strong>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            {/* Sección Inferior: Tablero de Tareas + Proyectos Recientes */}
+            <div className="dashboard-main-grid">
+                <section className={`ta-card ${isTasksCollapsed ? "panel-collapsed" : ""}`}>
+                    <div className="panel-header">
+                        <div className="panel-title-group">
+                            <h2 className="ta-card-title">Tablero de Tareas</h2>
+                            <span className="task-count-badge">
+                                {pendingTasksCount} pendientes · {completedTasksCount} listas
+                            </span>
+                        </div>
+                        <button
+                            type="button"
+                            className="collapse-toggle-btn"
+                            onClick={() => setIsTasksCollapsed((prev) => !prev)}
+                            aria-expanded={!isTasksCollapsed}
+                        >
+                            {isTasksCollapsed ? (
+                                <>
+                                    Expandir <HiChevronDown />
+                                </>
+                            ) : (
+                                <>
+                                    Contraer <HiChevronUp />
+                                </>
+                            )}
+                        </button>
+                    </div>
+
+                    {!isTasksCollapsed && (
+                        <div className="collapsible-panel-body">
+                            <div className="task-filters-bar">
+                                <div className="task-filters">
+                                    <button
+                                        type="button"
+                                        className={`filter-btn ${filter === "all" ? "active" : ""}`}
+                                        onClick={() => setFilter("all")}
+                                    >
+                                        Todas ({tasks.length})
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={`filter-btn ${filter === "pending" ? "active" : ""}`}
+                                        onClick={() => setFilter("pending")}
+                                    >
+                                        Pendientes ({pendingTasksCount})
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={`filter-btn ${filter === "done" ? "active" : ""}`}
+                                        onClick={() => setFilter("done")}
+                                    >
+                                        Completadas ({completedTasksCount})
+                                    </button>
+                                </div>
+                            </div>
+
+                            {filteredTasks.length > 0 ? (
+                                <ul className="dashboard-task-list">
+                                    {filteredTasks.map((task) => {
+                                        const parentStory = stories.find(
+                                            (s) => s.id === task.story_id
+                                        );
+                                        const taskStatus = getTaskStatusMeta(task.done);
+                                        return (
+                                            <li
+                                                key={task.id}
+                                                className={`dashboard-task-item ${taskStatus.className} ${task.done ? "is-done" : ""}`}
+                                            >
+                                                <label className="task-check-label">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={Boolean(task.done)}
+                                                        onChange={() => handleToggleTask(task)}
+                                                    />
+                                                    <div className="task-text-group">
+                                                        <span className="task-title">
+                                                            {task.name}
+                                                        </span>
+                                                        {task.description && (
+                                                            <span className="task-desc">
+                                                                {task.description}
+                                                            </span>
+                                                        )}
+                                                        <div className="task-badges-row">
+                                                            <span className={`status-badge ${taskStatus.className}`}>
+                                                                <span className="status-dot" />
+                                                                {taskStatus.label}
+                                                            </span>
+                                                            {parentStory && (
+                                                                <Link
+                                                                    to={`/my-stories/${parentStory.id}`}
+                                                                    className="task-story-badge"
+                                                                >
+                                                                    Historia: {parentStory.name}
+                                                                </Link>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </label>
+                                                <button
+                                                    type="button"
+                                                    className="task-delete-btn"
+                                                    onClick={() => handleDeleteTask(task.id)}
+                                                    title="Eliminar tarea"
+                                                >
+                                                    Eliminar
+                                                </button>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            ) : (
+                                <div className="panel-empty">
+                                    <p>No hay tareas para este filtro.</p>
+                                    <Link to="/my-stories" className="panel-link">
+                                        Ir a Mis Historias para gestionar tareas →
+                                    </Link>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </section>
+
+                <div className="dashboard-side-column">
+                    <section className="ta-card">
+                        <div className="ta-card-header">
+                            <h2 className="ta-card-title">Proyectos Recientes</h2>
+                            <Link to="/my-projects" className="panel-link">
+                                Ver todos <HiOutlineArrowRight />
+                            </Link>
+                        </div>
+                        {projects.length > 0 ? (
+                            <ul className="dashboard-project-list">
+                                {projects.slice(0, 4).map((proj) => (
+                                    <li key={proj.id}>
+                                        <Link
+                                            to={`/my-projects/${proj.id}`}
+                                            className="dashboard-project-item"
+                                        >
+                                            <span className="project-icon">
+                                                {proj.icon || "📁"}
+                                            </span>
+                                            <div className="project-item-info">
+                                                <strong>{proj.name}</strong>
+                                                <p>{proj.description}</p>
+                                            </div>
+                                            <span className="project-arrow">→</span>
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        ) : (
+                            <div className="panel-empty">
+                                <p>No hay proyectos registrados.</p>
+                                <Link to="/my-projects" className="panel-link">
+                                    Crear proyecto en Mis Proyectos →
+                                </Link>
                             </div>
                         )}
                     </section>
 
-                    {/* Columna derecha: Proyectos activos y accesos rápidos */}
-                    <div className="dashboard-side-column">
-                        <section className="dashboard-panel">
-                            <div className="panel-header">
-                                <h2>Proyectos Recientes</h2>
-                                <Link to="/my-projects" className="panel-link">
-                                    Ver todos →
-                                </Link>
-                            </div>
-                            {projects.length > 0 ? (
-                                <ul className="dashboard-project-list">
-                                    {projects.slice(0, 4).map((proj) => (
-                                        <li key={proj.id}>
-                                            <Link
-                                                to={`/my-projects/${proj.id}`}
-                                                className="dashboard-project-item"
-                                            >
-                                                <span className="project-icon">
-                                                    {proj.icon || "📁"}
-                                                </span>
-                                                <div className="project-item-info">
-                                                    <strong>{proj.name}</strong>
-                                                    <p>{proj.description}</p>
-                                                </div>
-                                                <span className="project-arrow">→</span>
-                                            </Link>
-                                        </li>
-                                    ))}
-                                </ul>
-                            ) : (
-                                <div className="panel-empty">
-                                    <p>No hay proyectos registrados.</p>
-                                    <Link to="/my-projects" className="panel-link">
-                                        Crear proyecto en Mis Proyectos →
-                                    </Link>
+                    <section className="ta-card">
+                        <div className="ta-card-header">
+                            <h2 className="ta-card-title">Accesos Rápidos</h2>
+                        </div>
+                        <div className="quick-links-grid">
+                            <Link to="/my-projects" className="quick-link-card">
+                                <span className="quick-link-icon">📂</span>
+                                <div>
+                                    <strong>Mis Proyectos</strong>
+                                    <p>Explorar y administrar proyectos y épicas</p>
                                 </div>
-                            )}
-                        </section>
-
-                        <section className="dashboard-panel">
-                            <h2>Navegación Rápida</h2>
-                            <div className="quick-links-grid">
-                                <Link to="/my-projects" className="quick-link-card">
-                                    <span className="quick-link-icon">📂</span>
-                                    <div>
-                                        <strong>Mis Proyectos</strong>
-                                        <p>Explorar y crear proyectos y épicas</p>
-                                    </div>
-                                </Link>
-                                <Link to="/my-stories" className="quick-link-card">
-                                    <span className="quick-link-icon">📝</span>
-                                    <div>
-                                        <strong>Mis Historias</strong>
-                                        <p>Gestionar y crear historias de usuario</p>
-                                    </div>
-                                </Link>
-                                <Link to="/settings" className="quick-link-card">
-                                    <span className="quick-link-icon">⚙️</span>
-                                    <div>
-                                        <strong>Mi Perfil</strong>
-                                        <p>Datos de cuenta y cerrar sesión</p>
-                                    </div>
-                                </Link>
-                            </div>
-                        </section>
-                    </div>
+                            </Link>
+                            <Link to="/my-stories" className="quick-link-card">
+                                <span className="quick-link-icon">📝</span>
+                                <div>
+                                    <strong>Mis Historias</strong>
+                                    <p>Gestionar estados, puntos y tareas</p>
+                                </div>
+                            </Link>
+                            <Link to="/settings" className="quick-link-card">
+                                <span className="quick-link-icon">⚙️</span>
+                                <div>
+                                    <strong>Perfil y Apariencia</strong>
+                                    <p>Datos de cuenta y tema claro/oscuro</p>
+                                </div>
+                            </Link>
+                        </div>
+                    </section>
                 </div>
             </div>
-        </>
+        </div>
     );
 };

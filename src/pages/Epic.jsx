@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { StoryCard } from "../components/StoryCard/StoryCard";
 import "./styles/styles-Epic.css";
-import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
 import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
 import { useFetchEpicsById } from "../hooks/hookEpicsById";
 import { useFetchStoriesEpic } from "../hooks/hookStoriesEpic";
@@ -144,9 +143,7 @@ export const Epic = () => {
     };
 
     return (
-        <>
-            <NavbarLogged />
-            <div className="container-epic">
+        <div className="container-epic">
                 <nav className="breadcrumb-nav">
                     <Link to="/home">Panel</Link>
                     <span>/</span>
@@ -363,6 +360,5 @@ export const Epic = () => {
                     </>
                 )}
             </div>
-        </>
     );
 };

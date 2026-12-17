@@ -1,7 +1,6 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useMemo, useState } from "react";
 import "../pages/styles/styles-ProjectDetails.css";
-import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
 import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
 import { useAuth } from "../auth/useAuth";
 import { useRealtimeEvent } from "../realtime/useRealtime";
@@ -138,9 +137,7 @@ const ProjectDetails = () => {
     };
 
     return (
-        <>
-            <NavbarLogged />
-            <div className="container-project">
+        <div className="container-project">
                 <nav className="breadcrumb-nav">
                     <Link to="/home">Panel</Link>
                     <span>/</span>
@@ -362,7 +359,6 @@ const ProjectDetails = () => {
                     </>
                 )}
             </div>
-        </>
     );
 };
 
