@@ -30,7 +30,7 @@
     background: linear-gradient(90deg, #7c3aed 0%, var(--primary) 100%);
 }
 
-.div-epic > div {
+.div-epic > div:not(.hero-actions-group) {
     min-width: 0;
     flex: 1 1 240px;
 }

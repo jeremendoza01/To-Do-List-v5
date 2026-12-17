@@ -30,7 +30,7 @@
     background: linear-gradient(90deg, var(--primary) 0%, #32d583 100%);
 }
 
-.story-hero-header > div {
+.story-hero-header > div:not(.hero-actions-group) {
     min-width: 0;
     flex: 1 1 240px;
 }
@@ -247,12 +247,7 @@
         margin-bottom: 16px;
     }
 
-    .story-hero-header > div {
-    min-width: 0;
-    flex: 1 1 240px;
-}
-
-.h2-name {
+    .h2-name {
         font-size: 1.32rem;
     }
 

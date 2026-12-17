@@ -30,7 +30,7 @@
     background: linear-gradient(90deg, var(--primary) 0%, #7592ff 100%);
 }
 
-.project-hero-banner > div {
+.project-hero-banner > div:not(.hero-actions-group) {
     min-width: 0;
     flex: 1 1 240px;
 }
@@ -113,12 +113,7 @@
         margin-bottom: 16px;
     }
 
-    .project-hero-banner > div {
-    min-width: 0;
-    flex: 1 1 240px;
-}
-
-.project-name {
+    .project-name {
         font-size: 1.32rem;
     }
 

@@ -15,7 +15,7 @@
     margin-bottom: 24px;
 }
 
-.dash-greeting-row > div {
+.dash-greeting-row > div:not(.dash-greeting-actions) {
     min-width: 0;
     flex: 1 1 240px;
 }
