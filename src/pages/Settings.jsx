@@ -2,11 +2,14 @@ import { useState } from "react";
 import { HiOutlineMoon, HiOutlineSun } from "react-icons/hi";
 import { useAuth } from "../auth/useAuth";
 import { useTheme } from "../theme/useTheme";
+import { useToast } from "../toast/useToast";
+import { ConfirmModal } from "../components/ConfirmModal/ConfirmModal";
 import "./styles/styles-Settings.css";
 
 function Settings() {
     const { logout, updateProfile, user } = useAuth();
     const { isDark, toggleTheme } = useTheme();
+    const { showToast } = useToast();
 
     const fullName = user?.name?.first
         ? `${user.name.first} ${user.name.last || ""}`.trim()
@@ -20,24 +23,30 @@ function Settings() {
     const [editing, setEditing] = useState(false);
     const [firstName, setFirstName] = useState(user?.name?.first || "");
     const [lastName, setLastName] = useState(user?.name?.last || "");
-    const [savedMsg, setSavedMsg] = useState("");
+    const [savingProfile, setSavingProfile] = useState(false);
+    const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
     const handleSaveProfile = async (e) => {
         e.preventDefault();
+        setSavingProfile(true);
         try {
             await updateProfile({ firstName, lastName });
             setEditing(false);
-            setSavedMsg("Perfil actualizado correctamente.");
-        } catch {
-            setSavedMsg("No se pudo actualizar el perfil.");
+            showToast("Perfil actualizado correctamente");
+        } catch (err) {
+            showToast(err.message || "No se pudo actualizar el perfil.", "error");
+        } finally {
+            setSavingProfile(false);
         }
-        setTimeout(() => setSavedMsg(""), 3500);
     };
 
     const handleLogout = () => {
-        if (window.confirm("¿Estás seguro de que deseas cerrar sesión?")) {
-            logout();
-        }
+        setShowLogoutConfirm(true);
+    };
+
+    const handleConfirmLogout = () => {
+        setShowLogoutConfirm(false);
+        logout();
     };
 
     return (
@@ -46,12 +55,10 @@ function Settings() {
                     <div>
                         <h1 className="page-title">Mi Perfil y Configuración</h1>
                         <p className="page-subtitle">
-                            Consulta los datos de tu cuenta y administra tu sesión activa.
+                            Consultá los datos de tu cuenta y administrá tu sesión activa.
                         </p>
                     </div>
                 </div>
-
-                {savedMsg && <div className="dashboard-toast">{savedMsg}</div>}
 
                 <div className="settings-grid">
                     <div className="profile-section">
@@ -92,13 +99,18 @@ function Settings() {
                                     </div>
                                 </div>
                                 <div className="form-actions-row">
-                                    <button type="submit" className="btn-primary">
-                                        Guardar Cambios
+                                    <button
+                                        type="submit"
+                                        className="btn-primary"
+                                        disabled={savingProfile}
+                                    >
+                                        {savingProfile ? "Guardando..." : "Guardar Cambios"}
                                     </button>
                                     <button
                                         type="button"
                                         className="btn-outline"
                                         onClick={() => setEditing(false)}
+                                        disabled={savingProfile}
                                     >
                                         Cancelar
                                     </button>
@@ -168,6 +180,16 @@ function Settings() {
                         </button>
                     </div>
                 </div>
+
+                <ConfirmModal
+                    isOpen={showLogoutConfirm}
+                    title="Cerrar sesión"
+                    message="¿Seguro que querés cerrar tu sesión actual?"
+                    confirmLabel="Cerrar sesión"
+                    variant="primary"
+                    onConfirm={handleConfirmLogout}
+                    onCancel={() => setShowLogoutConfirm(false)}
+                />
             </div>
     );
 }

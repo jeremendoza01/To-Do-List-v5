@@ -41,6 +41,7 @@
     letter-spacing: -0.02em;
     color: var(--text-main);
     text-align: left;
+    overflow-wrap: anywhere;
 }
 
 .div-name-epic p {
@@ -65,8 +66,23 @@
 
 .link-story {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
     gap: 18px;
     padding: 0;
     list-style: none;
+}
+
+@media (max-width: 640px) {
+    .div-epic {
+        padding: 18px 16px;
+        margin-bottom: 18px;
+    }
+
+    .h2-descripcion {
+        font-size: 1.32rem;
+    }
+
+    .link-story {
+        gap: 14px;
+    }
 }

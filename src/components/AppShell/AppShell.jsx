@@ -13,6 +13,7 @@ import {
 import { useAuth } from "../../auth/useAuth";
 import { useRealtime } from "../../realtime/useRealtime";
 import ThemeToggle from "../ThemeToggle/ThemeToggle";
+import { ConfirmModal } from "../ConfirmModal/ConfirmModal";
 import "./AppShell.css";
 
 const resolvePageHeading = (pathname) => {
@@ -30,6 +31,7 @@ const resolvePageHeading = (pathname) => {
 function AppShell({ children }) {
     const [isCollapsed, setIsCollapsed] = useState(false);
     const [isMobileOpen, setIsMobileOpen] = useState(false);
+    const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
     const location = useLocation();
     const navigate = useNavigate();
@@ -65,10 +67,13 @@ function AppShell({ children }) {
     const closeMobile = () => setIsMobileOpen(false);
 
     const handleLogout = () => {
-        if (window.confirm("¿Estás seguro de que deseas cerrar sesión?")) {
-            closeMobile();
-            logout();
-        }
+        setShowLogoutConfirm(true);
+    };
+
+    const handleConfirmLogout = () => {
+        setShowLogoutConfirm(false);
+        closeMobile();
+        logout();
     };
 
     return (
@@ -88,7 +93,7 @@ function AppShell({ children }) {
                                 <rect x="16.5" y="7.5" width="3.5" height="12.5" rx="1.75" fill="#ffffff" fillOpacity="0.82" />
                             </svg>
                         </span>
-                        <span className="shell-logo-text">TaskTracker</span>
+                        <span className="shell-logo-text">Task Tracker</span>
                     </Link>
                     <button
                         type="button"
@@ -253,6 +258,16 @@ function AppShell({ children }) {
                     {children}
                 </main>
             </div>
+
+            <ConfirmModal
+                isOpen={showLogoutConfirm}
+                title="Cerrar sesión"
+                message="¿Seguro que querés cerrar tu sesión actual?"
+                confirmLabel="Cerrar sesión"
+                variant="primary"
+                onConfirm={handleConfirmLogout}
+                onCancel={() => setShowLogoutConfirm(false)}
+            />
         </div>
     );
 }

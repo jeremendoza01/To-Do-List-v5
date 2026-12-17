@@ -37,6 +37,7 @@
     letter-spacing: -0.02em;
     color: var(--text-main);
     text-align: left;
+    overflow-wrap: anywhere;
 }
 
 .p-descripcion {
@@ -77,7 +78,7 @@
 
 .details-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
     gap: 18px;
     margin-bottom: 24px;
 }
@@ -228,4 +229,49 @@
     font-weight: 600;
     font-family: inherit;
     cursor: pointer;
+}
+
+@media (max-width: 640px) {
+    .story-hero-header {
+        padding: 18px 16px;
+        margin-bottom: 16px;
+    }
+
+    .h2-name {
+        font-size: 1.32rem;
+    }
+
+    .story-status-control {
+        width: 100%;
+        justify-content: space-between;
+        padding: 8px 12px;
+    }
+
+    .story-status-control select {
+        flex: 1;
+        max-width: 220px;
+        font-size: 16px;
+    }
+
+    .details-grid {
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .div-property,
+    .div-data-story,
+    .div-users {
+        padding: 16px;
+    }
+
+    .div-historia {
+        padding: 18px 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    .button-add-task {
+        width: 100%;
+        text-align: center;
+    }
 }

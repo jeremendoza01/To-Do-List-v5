@@ -2,8 +2,10 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { useMemo, useState } from "react";
 import "../pages/styles/styles-ProjectDetails.css";
 import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
+import { ConfirmModal } from "../components/ConfirmModal/ConfirmModal";
 import { useAuth } from "../auth/useAuth";
 import { useRealtimeEvent } from "../realtime/useRealtime";
+import { useToast } from "../toast/useToast";
 import { useFetchProjectsById } from "../hooks/hookMyProjectsById";
 import { useFetchEpics } from "../hooks/hookEpics";
 import { useFetchUsersById } from "../hooks/hookUsersById";
@@ -22,6 +24,7 @@ const ProjectDetails = () => {
     const { projectId } = useParams();
     const navigate = useNavigate();
     const { user } = useAuth();
+    const { showToast } = useToast();
 
     const { data: project, loading, refetch: refetchProject } = useFetchProjectsById(projectId);
     const membersIds = useMemo(() => project?.members || [], [project]);
@@ -41,6 +44,7 @@ const ProjectDetails = () => {
 
     const [submitting, setSubmitting] = useState(false);
     const [actionError, setActionError] = useState("");
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
     const isOwner = Boolean(project?.owner && user?.id && String(project.owner) === String(user.id));
 
@@ -86,6 +90,7 @@ const ProjectDetails = () => {
                 icon: editIcon || "📁",
             });
             setShowEditProject(false);
+            showToast("Proyecto actualizado");
             refetchProject({ silent: true });
         } catch (err) {
             setActionError(err.message || "No se pudo actualizar el proyecto.");
@@ -94,19 +99,17 @@ const ProjectDetails = () => {
         }
     };
 
-    const handleDeleteProject = async () => {
+    const handleConfirmDeleteProject = async () => {
         if (!projectId) return;
-        const confirmed = window.confirm(
-            "¿Seguro que deseas eliminar este proyecto? Se eliminarán todas sus épicas, historias y tareas."
-        );
-        if (!confirmed) return;
-
         setSubmitting(true);
         setActionError("");
         try {
             await apiClient.delete(`/projects/${projectId}`);
+            setShowDeleteConfirm(false);
+            showToast("Proyecto eliminado");
             navigate("/my-projects");
         } catch (err) {
+            setShowDeleteConfirm(false);
             setActionError(err.message || "No se pudo eliminar el proyecto.");
             setSubmitting(false);
         }
@@ -128,6 +131,7 @@ const ProjectDetails = () => {
             setEpicName("");
             setEpicDesc("");
             setShowEpicForm(false);
+            showToast("Épica creada correctamente");
             refetchEpics({ silent: true });
         } catch (err) {
             setActionError(err.message || "No se pudo crear la épica.");
@@ -149,7 +153,7 @@ const ProjectDetails = () => {
                 {loading && <LoadingScreen inline message="Cargando detalles del proyecto..." />}
                 {!loading && !project && (
                     <div className="empty-state-card">
-                        <p>No se encontró el proyecto o no tienes permisos para acceder.</p>
+                        <p>No se encontró el proyecto o no tenés permisos para acceder.</p>
                         <Link to="/my-projects" className="btn-primary">
                             Volver a Mis Proyectos
                         </Link>
@@ -179,7 +183,7 @@ const ProjectDetails = () => {
                                         <button
                                             type="button"
                                             className="btn-hero-danger"
-                                            onClick={handleDeleteProject}
+                                            onClick={() => setShowDeleteConfirm(true)}
                                             disabled={submitting}
                                         >
                                             Eliminar
@@ -205,8 +209,9 @@ const ProjectDetails = () => {
                                 <h3>Editar Proyecto</h3>
                                 <div className="form-row-grid">
                                     <div className="form-field">
-                                        <label>Ícono</label>
+                                        <label htmlFor="edit-project-icon">Ícono</label>
                                         <select
+                                            id="edit-project-icon"
                                             value={editIcon}
                                             onChange={(e) => setEditIcon(e.target.value)}
                                         >
@@ -219,8 +224,9 @@ const ProjectDetails = () => {
                                         </select>
                                     </div>
                                     <div className="form-field">
-                                        <label>Nombre del Proyecto</label>
+                                        <label htmlFor="edit-project-name">Nombre del Proyecto</label>
                                         <input
+                                            id="edit-project-name"
                                             type="text"
                                             value={editName}
                                             onChange={(e) => setEditName(e.target.value)}
@@ -229,8 +235,9 @@ const ProjectDetails = () => {
                                     </div>
                                 </div>
                                 <div className="form-field">
-                                    <label>Descripción</label>
+                                    <label htmlFor="edit-project-desc">Descripción</label>
                                     <input
+                                        id="edit-project-desc"
                                         type="text"
                                         value={editDesc}
                                         onChange={(e) => setEditDesc(e.target.value)}
@@ -288,8 +295,12 @@ const ProjectDetails = () => {
                                 <h3>Agregar Nueva Épica al Proyecto</h3>
                                 <div className="form-row-grid">
                                     <div className="form-field">
-                                        <label>Ícono</label>
-                                        <select value={epicIcon} onChange={(e) => setEpicIcon(e.target.value)}>
+                                        <label htmlFor="new-epic-icon">Ícono</label>
+                                        <select
+                                            id="new-epic-icon"
+                                            value={epicIcon}
+                                            onChange={(e) => setEpicIcon(e.target.value)}
+                                        >
                                             <option value="📌">📌 General</option>
                                             <option value="⚡">⚡ Funcionalidad</option>
                                             <option value="📊">📊 Reportes</option>
@@ -298,8 +309,9 @@ const ProjectDetails = () => {
                                         </select>
                                     </div>
                                     <div className="form-field">
-                                        <label>Nombre de la Épica</label>
+                                        <label htmlFor="new-epic-name">Nombre de la Épica</label>
                                         <input
+                                            id="new-epic-name"
                                             type="text"
                                             placeholder="Ej. Módulo de Facturación"
                                             value={epicName}
@@ -309,8 +321,9 @@ const ProjectDetails = () => {
                                     </div>
                                 </div>
                                 <div className="form-field">
-                                    <label>Descripción</label>
+                                    <label htmlFor="new-epic-desc">Descripción</label>
                                     <input
+                                        id="new-epic-desc"
                                         type="text"
                                         placeholder="Alcance y objetivos de la épica..."
                                         value={epicDesc}
@@ -358,6 +371,17 @@ const ProjectDetails = () => {
                         </div>
                     </>
                 )}
+
+                <ConfirmModal
+                    isOpen={showDeleteConfirm}
+                    title="Eliminar proyecto"
+                    message="¿Seguro que querés eliminar este proyecto? Se eliminarán también todas sus épicas, historias y tareas."
+                    confirmLabel="Sí, eliminar"
+                    variant="danger"
+                    loading={submitting}
+                    onConfirm={handleConfirmDeleteProject}
+                    onCancel={() => setShowDeleteConfirm(false)}
+                />
             </div>
     );
 };

@@ -1,6 +1,7 @@
 /* Layout persistente estilo TailAdmin: Sidebar izquierda + Topbar limpia */
 .app-shell {
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     background-color: var(--bg-main);
     color: var(--text-main);
@@ -226,6 +227,8 @@
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: clip;
     transition: margin-left 0.22s ease;
 }
 
@@ -252,6 +255,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    flex: 1;
     min-width: 0;
 }
 
@@ -290,6 +294,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    flex-shrink: 0;
 }
 
 /* Estilo del botón circular de ThemeToggle dentro de la Topbar */
@@ -416,7 +421,7 @@
 @media (max-width: 1024px) {
     .shell-sidebar {
         transform: translateX(-100%);
-        width: 270px !important;
+        width: min(270px, 85vw) !important;
         box-shadow: var(--shadow-lg);
     }
 
@@ -425,9 +430,18 @@
     }
 
     .app-shell.sidebar-collapsed .shell-logo-text,
-    .app-shell.sidebar-collapsed .shell-nav-label,
+    .app-shell.sidebar-collapsed .shell-nav-label {
+        display: inline;
+    }
+
     .app-shell.sidebar-collapsed .shell-sidebar-footer {
-        display: initial;
+        display: block;
+    }
+
+    .app-shell.sidebar-collapsed .shell-nav-heading {
+        text-align: left;
+        padding: 0 12px;
+        font-size: 0.7rem;
     }
 
     .app-shell.sidebar-collapsed .shell-nav-item {
@@ -478,5 +492,35 @@
 
     .shell-page-heading {
         font-size: 0.92rem;
+    }
+}
+
+@media (max-width: 420px) {
+    .shell-topbar {
+        height: 60px;
+        padding: 0 12px;
+        gap: 8px;
+    }
+
+    .shell-topbar-left,
+    .shell-topbar-right {
+        gap: 7px;
+    }
+
+    .shell-icon-btn,
+    .shell-topbar .theme-toggle-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 1.12rem;
+    }
+
+    .shell-user-avatar {
+        width: 28px;
+        height: 28px;
+        font-size: 0.78rem;
+    }
+
+    .shell-main {
+        padding: 16px 12px 38px;
     }
 }

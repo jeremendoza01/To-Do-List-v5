@@ -115,6 +115,12 @@
     border-color: var(--border-dashed);
 }
 
+.nav-back-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
 /* Backdrop y Sidebar móvil de Navbar pública */
 .sidebar-backdrop {
     position: fixed;
@@ -127,9 +133,10 @@
 .sidebar-drawer {
     position: fixed;
     top: 0;
-    left: -290px;
-    width: 270px;
+    left: -300px;
+    width: min(270px, 85vw);
     height: 100vh;
+    height: 100dvh;
     background-color: var(--sidebar-bg);
     border-right: 1px solid var(--sidebar-border);
     color: var(--text-main);
@@ -217,7 +224,26 @@
 }
 
 @media (max-width: 420px) {
-    .nav-auth-buttons .text-register {
+    .top-navbar {
+        height: 60px;
+        padding: 0 12px;
+    }
+
+    .top-navbar-inner {
+        gap: 8px;
+    }
+
+    .nav-auth-buttons {
+        gap: 7px;
+    }
+
+    .nav-auth-buttons .text-register:not(.nav-back-home) {
         display: none;
+    }
+
+    .nav-back-home {
+        padding: 6px 10px;
+        font-size: 0.8rem;
+        gap: 4px;
     }
 }

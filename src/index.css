@@ -68,7 +68,7 @@
     --primary: #465fff;
     --primary-dark: #3641f5;
     --primary-light: rgba(70, 95, 255, 0.14);
-    --primary-text: #7592ff;
+    --primary-text: #8ba4ff;
     --primary-hover-bg: rgba(70, 95, 255, 0.1);
     --primary-ring: rgba(70, 95, 255, 0.28);
 
@@ -81,7 +81,7 @@
     --sidebar-muted: #667085;
     --sidebar-hover: rgba(255, 255, 255, 0.04);
     --sidebar-active-bg: rgba(70, 95, 255, 0.14);
-    --sidebar-active-text: #7592ff;
+    --sidebar-active-text: #8ba4ff;
 
     --bg-main: #101828;
     --card-bg: #171f2f;
@@ -128,6 +128,11 @@
 
 * {
     box-sizing: border-box;
+}
+
+html,
+body {
+    overflow-x: clip;
 }
 
 body {
@@ -335,7 +340,7 @@ body {
 
 .form-row-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
     gap: 16px;
     margin-bottom: 14px;
 }
@@ -502,15 +507,158 @@ body {
 .breadcrumb-nav .current {
     color: var(--text-main);
     font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* Barra compartida de búsqueda y filtros segmentados */
+.list-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.search-input-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1 1 260px;
+    max-width: 380px;
+}
+
+.search-input-icon {
+    position: absolute;
+    left: 13px;
+    display: inline-flex;
+    align-items: center;
+    color: var(--text-faint);
+    font-size: 1.05rem;
+    pointer-events: none;
+}
+
+.search-input {
+    width: 100%;
+    padding: 9px 36px 9px 38px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background-color: var(--card-bg);
+    color: var(--text-main);
+    font-size: 0.9rem;
+    font-family: inherit;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.search-input::placeholder {
+    color: var(--text-faint);
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-ring);
+}
+
+.search-clear-btn {
+    position: absolute;
+    right: 8px;
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.search-clear-btn:hover {
+    background-color: var(--surface-subtle);
+    color: var(--text-main);
+}
+
+.segmented-tabs {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: 11px;
+}
+
+.segmented-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.84rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.segmented-tab:hover {
+    color: var(--text-main);
+}
+
+.segmented-tab.is-active {
+    background-color: var(--card-bg);
+    color: var(--text-main);
+    box-shadow: var(--shadow-sm);
+}
+
+.segmented-tab-count {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background-color: var(--surface-subtle);
+    color: var(--text-muted);
+}
+
+.segmented-tab.is-active .segmented-tab-count {
+    background-color: var(--primary-light);
+    color: var(--primary-text);
+}
+
+.empty-search-state {
+    background-color: var(--card-bg);
+    border: 1px dashed var(--border-dashed);
+    border-radius: 14px;
+    padding: 36px 24px;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.empty-search-state p {
+    margin: 0 0 14px;
+    font-size: 0.94rem;
 }
 
 @media (max-width: 640px) {
     .page-header-card {
-        padding: 18px;
+        padding: 18px 16px;
+        margin-bottom: 18px;
     }
 
     .page-title {
-        font-size: 1.35rem;
+        font-size: 1.32rem;
+    }
+
+    .page-subtitle {
+        font-size: 0.88rem;
     }
 
     .page-header-card > .btn-primary {
@@ -519,5 +667,58 @@ body {
 
     .creation-card-form {
         padding: 18px 16px;
+    }
+
+    .form-field input,
+    .form-field select,
+    .search-input {
+        font-size: 16px;
+    }
+
+    .form-actions-row > button {
+        flex: 1 1 130px;
+    }
+
+    .hero-actions-group {
+        width: 100%;
+    }
+
+    .hero-actions-group > button {
+        flex: 1 1 auto;
+    }
+
+    .breadcrumb-nav {
+        font-size: 0.8rem;
+        gap: 6px;
+        margin-bottom: 12px;
+    }
+
+    .empty-state-card,
+    .empty-search-state {
+        padding: 30px 18px;
+    }
+
+    .list-toolbar {
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    .search-input-box {
+        max-width: none;
+        width: 100%;
+        flex: 1 1 100%;
+    }
+
+    .segmented-tabs {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px;
+    }
+
+    .segmented-tab {
+        justify-content: center;
+        padding: 7px 8px;
+        font-size: 0.8rem;
     }
 }

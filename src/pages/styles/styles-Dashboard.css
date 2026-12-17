@@ -223,17 +223,22 @@
 
 .ta-bars-row {
     flex: 1;
+    min-width: 0;
     display: flex;
     align-items: flex-end;
     justify-content: space-around;
     gap: 12px;
     border-bottom: 1px solid var(--border-color);
-    padding: 0 8px 6px;
+    padding: 0 8px 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
 }
 
 .ta-bar-col {
-    flex: 1;
-    max-width: 72px;
+    flex: 1 0 56px;
+    min-width: 52px;
+    max-width: 78px;
     height: 100%;
     display: flex;
     flex-direction: column;
@@ -283,6 +288,9 @@
     color: var(--text-muted);
     text-align: center;
     white-space: nowrap;
+    max-width: 68px;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 /* Gauge Semicircular estilo TailAdmin ("Monthly Target") */
@@ -582,12 +590,14 @@
     font-weight: 600;
     color: var(--text-main);
     font-size: 0.92rem;
+    overflow-wrap: anywhere;
 }
 
 .task-desc {
     font-size: 0.82rem;
     color: var(--text-muted);
     margin-top: 2px;
+    overflow-wrap: anywhere;
 }
 
 .task-badges-row {
@@ -596,10 +606,15 @@
     flex-wrap: wrap;
     gap: 6px;
     margin-top: 7px;
+    max-width: 100%;
 }
 
 .task-story-badge {
     display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: 0.74rem;
     font-weight: 600;
     color: var(--primary-text);
@@ -771,20 +786,99 @@
 }
 
 @media (max-width: 640px) {
+    .dash-greeting-row {
+        margin-bottom: 18px;
+        gap: 12px;
+    }
+
+    .dash-greeting-title {
+        font-size: 1.38rem;
+    }
+
+    .dash-greeting-sub {
+        font-size: 0.86rem;
+    }
+
+    .dash-greeting-actions {
+        width: 100%;
+    }
+
+    .dash-greeting-actions > a {
+        flex: 1 1 135px;
+    }
+
+    .dash-bento-top,
+    .dash-bento-left,
+    .dashboard-main-grid,
+    .dashboard-side-column {
+        gap: 14px;
+    }
+
     .dash-kpi-grid {
-        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .ta-kpi-card {
+        padding: 16px;
+    }
+
+    .ta-kpi-icon-box {
+        width: 38px;
+        height: 38px;
+        font-size: 1.15rem;
+        margin-bottom: 12px;
+    }
+
+    .ta-kpi-value {
+        font-size: 1.65rem;
     }
 
     .ta-card {
         padding: 18px 16px;
     }
 
+    .dash-gauge-top {
+        padding: 18px 16px 16px;
+    }
+
+    .ta-gauge-percent {
+        font-size: 1.85rem;
+    }
+
+    .ta-gauge-footer {
+        padding: 14px 12px;
+    }
+
+    .task-filters {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .filter-btn {
+        padding: 7px 6px;
+        font-size: 0.76rem;
+        text-align: center;
+        white-space: nowrap;
+    }
+
     .dashboard-task-item {
         flex-direction: column;
         align-items: flex-start;
+        padding: 12px 13px;
     }
 
     .task-delete-btn {
         align-self: flex-end;
+    }
+}
+
+@media (max-width: 480px) {
+    .dash-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ta-bar-chart {
+        gap: 8px;
     }
 }

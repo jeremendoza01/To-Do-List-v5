@@ -3,9 +3,11 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { StoryCard } from "../components/StoryCard/StoryCard";
 import "./styles/styles-Epic.css";
 import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
+import { ConfirmModal } from "../components/ConfirmModal/ConfirmModal";
 import { useFetchEpicsById } from "../hooks/hookEpicsById";
 import { useFetchStoriesEpic } from "../hooks/hookStoriesEpic";
 import { useRealtimeEvent } from "../realtime/useRealtime";
+import { useToast } from "../toast/useToast";
 import { apiClient } from "../services/apiClient";
 
 const EPIC_PAGE_EVENTS = [
@@ -20,6 +22,7 @@ const EPIC_PAGE_EVENTS = [
 export const Epic = () => {
     const { epicId, projectId } = useParams();
     const navigate = useNavigate();
+    const { showToast } = useToast();
 
     const { data: epic, loading: loadingEpics, refetch: refetchEpic } = useFetchEpicsById(epicId);
     const {
@@ -41,6 +44,7 @@ export const Epic = () => {
 
     const [submitting, setSubmitting] = useState(false);
     const [actionError, setActionError] = useState("");
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
     const resolvedProjectId = projectId || epic?.project;
 
@@ -90,6 +94,7 @@ export const Epic = () => {
                 icon: editEpicIcon || "📌",
             });
             setShowEditEpic(false);
+            showToast("Épica actualizada");
             refetchEpic({ silent: true });
         } catch (err) {
             setActionError(err.message || "No se pudo actualizar la épica.");
@@ -98,19 +103,17 @@ export const Epic = () => {
         }
     };
 
-    const handleDeleteEpic = async () => {
+    const handleConfirmDeleteEpic = async () => {
         if (!epicId) return;
-        const confirmed = window.confirm(
-            "¿Seguro que deseas eliminar esta épica? Se eliminarán también sus historias y tareas."
-        );
-        if (!confirmed) return;
-
         setSubmitting(true);
         setActionError("");
         try {
             await apiClient.delete(`/epics/${epicId}`);
+            setShowDeleteConfirm(false);
+            showToast("Épica eliminada");
             navigate(resolvedProjectId ? `/my-projects/${resolvedProjectId}` : "/my-projects");
         } catch (err) {
+            setShowDeleteConfirm(false);
             setActionError(err.message || "No se pudo eliminar la épica.");
             setSubmitting(false);
         }
@@ -134,6 +137,7 @@ export const Epic = () => {
             setStoryName("");
             setStoryDesc("");
             setShowStoryForm(false);
+            showToast("Historia creada correctamente");
             refetchStories({ silent: true });
         } catch (err) {
             setActionError(err.message || "No se pudo crear la historia.");
@@ -162,7 +166,7 @@ export const Epic = () => {
                     <LoadingScreen inline message="Cargando detalles de la épica..." />
                 ) : !epic ? (
                     <div className="empty-state-card">
-                        <p>No se encontró la épica o no tienes permisos para acceder.</p>
+                        <p>No se encontró la épica o no tenés permisos para acceder.</p>
                         <Link
                             to={resolvedProjectId ? `/my-projects/${resolvedProjectId}` : "/my-projects"}
                             className="btn-primary"
@@ -194,7 +198,7 @@ export const Epic = () => {
                                 <button
                                     type="button"
                                     className="btn-hero-danger"
-                                    onClick={handleDeleteEpic}
+                                    onClick={() => setShowDeleteConfirm(true)}
                                     disabled={submitting}
                                 >
                                     Eliminar
@@ -218,8 +222,9 @@ export const Epic = () => {
                                 <h3>Editar Épica</h3>
                                 <div className="form-row-grid">
                                     <div className="form-field">
-                                        <label>Ícono</label>
+                                        <label htmlFor="edit-epic-icon">Ícono</label>
                                         <select
+                                            id="edit-epic-icon"
                                             value={editEpicIcon}
                                             onChange={(e) => setEditEpicIcon(e.target.value)}
                                         >
@@ -233,8 +238,9 @@ export const Epic = () => {
                                         </select>
                                     </div>
                                     <div className="form-field">
-                                        <label>Nombre de la Épica</label>
+                                        <label htmlFor="edit-epic-name">Nombre de la Épica</label>
                                         <input
+                                            id="edit-epic-name"
                                             type="text"
                                             value={editEpicName}
                                             onChange={(e) => setEditEpicName(e.target.value)}
@@ -243,8 +249,9 @@ export const Epic = () => {
                                     </div>
                                 </div>
                                 <div className="form-field">
-                                    <label>Descripción</label>
+                                    <label htmlFor="edit-epic-desc">Descripción</label>
                                     <input
+                                        id="edit-epic-desc"
                                         type="text"
                                         value={editEpicDesc}
                                         onChange={(e) => setEditEpicDesc(e.target.value)}
@@ -271,8 +278,9 @@ export const Epic = () => {
                                 <h3>Crear Nueva Historia en esta Épica</h3>
                                 <div className="form-row-grid">
                                     <div className="form-field">
-                                        <label>Título de la Historia</label>
+                                        <label htmlFor="epic-story-title">Título de la Historia</label>
                                         <input
+                                            id="epic-story-title"
                                             type="text"
                                             placeholder="Ej. Diseñar vista de perfil"
                                             value={storyName}
@@ -281,8 +289,9 @@ export const Epic = () => {
                                         />
                                     </div>
                                     <div className="form-field">
-                                        <label>Estado</label>
+                                        <label htmlFor="epic-story-status">Estado</label>
                                         <select
+                                            id="epic-story-status"
                                             value={storyStatus}
                                             onChange={(e) => setStoryStatus(e.target.value)}
                                         >
@@ -292,8 +301,9 @@ export const Epic = () => {
                                         </select>
                                     </div>
                                     <div className="form-field">
-                                        <label>Puntos</label>
+                                        <label htmlFor="epic-story-points">Puntos</label>
                                         <input
+                                            id="epic-story-points"
                                             type="number"
                                             min="1"
                                             max="21"
@@ -303,8 +313,9 @@ export const Epic = () => {
                                     </div>
                                 </div>
                                 <div className="form-field">
-                                    <label>Descripción</label>
+                                    <label htmlFor="epic-story-desc">Descripción</label>
                                     <input
+                                        id="epic-story-desc"
                                         type="text"
                                         placeholder="Detalles de la historia de usuario..."
                                         value={storyDesc}
@@ -359,6 +370,17 @@ export const Epic = () => {
                         </div>
                     </>
                 )}
+
+                <ConfirmModal
+                    isOpen={showDeleteConfirm}
+                    title="Eliminar épica"
+                    message="¿Seguro que querés eliminar esta épica? Se eliminarán también sus historias y tareas."
+                    confirmLabel="Sí, eliminar"
+                    variant="danger"
+                    loading={submitting}
+                    onConfirm={handleConfirmDeleteEpic}
+                    onCancel={() => setShowDeleteConfirm(false)}
+                />
             </div>
     );
 };

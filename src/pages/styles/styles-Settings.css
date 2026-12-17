@@ -64,7 +64,7 @@
 
 .profile-info-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
     gap: 16px;
     margin-bottom: 24px;
 }
@@ -137,8 +137,8 @@
 }
 
 .appearance-info {
-    flex: 1;
-    min-width: 220px;
+    flex: 1 1 200px;
+    min-width: 0;
     text-align: left;
 }
 
@@ -180,7 +180,22 @@
 @media (max-width: 640px) {
     .profile-section,
     .appearance-card {
-        padding: 20px 18px;
+        padding: 18px 16px;
+    }
+
+    .profile-avatar-large {
+        width: 52px;
+        height: 52px;
+        font-size: 1.2rem;
+    }
+
+    .profile-display-name {
+        font-size: 1.18rem;
+    }
+
+    .profile-actions-bar > button {
+        flex: 1 1 140px;
+        text-align: center;
     }
 
     .theme-switch-btn {

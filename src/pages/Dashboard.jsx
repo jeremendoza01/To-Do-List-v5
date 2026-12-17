@@ -12,6 +12,7 @@ import {
 } from "react-icons/hi";
 import { useAuth } from "../auth/useAuth";
 import { useRealtimeEvent } from "../realtime/useRealtime";
+import { useToast } from "../toast/useToast";
 import { apiClient } from "../services/apiClient";
 import { getTaskStatusMeta } from "../utils/statusHelpers";
 import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
@@ -38,6 +39,7 @@ const GAUGE_ARC_LENGTH = Math.PI * GAUGE_RADIUS;
 
 export const Dashboard = () => {
     const { user, isLoading, isAuthenticated } = useAuth();
+    const { showToast } = useToast();
 
     const [projects, setProjects] = useState([]);
     const [epics, setEpics] = useState([]);
@@ -87,6 +89,7 @@ export const Dashboard = () => {
             );
         } catch (err) {
             console.error("Error al actualizar tarea:", err);
+            showToast(err.message || "No se pudo actualizar la tarea.", "error");
         }
     };
 
@@ -94,8 +97,10 @@ export const Dashboard = () => {
         try {
             await apiClient.delete(`/tasks/${taskId}`);
             setTasks((prev) => prev.filter((t) => t.id !== taskId));
+            showToast("Tarea eliminada");
         } catch (err) {
             console.error("Error al eliminar tarea:", err);
+            showToast(err.message || "No se pudo eliminar la tarea.", "error");
         }
     };
 

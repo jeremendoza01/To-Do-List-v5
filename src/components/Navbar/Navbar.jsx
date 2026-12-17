@@ -33,7 +33,7 @@ function Navbar() {
                         </button>
                         <Link to="/" className="navbar-brand">
                             <span className="brand-dot" />
-                            TASK TRACKER
+                            Task Tracker
                         </Link>
                     </div>
 
@@ -65,7 +65,7 @@ function Navbar() {
                 <div className="sidebar-header">
                     <span className="navbar-brand">
                         <span className="brand-dot" />
-                        TASK TRACKER
+                        Task Tracker
                     </span>
                     <button
                         type="button"

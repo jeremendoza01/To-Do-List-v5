@@ -4,6 +4,7 @@
     justify-content: center;
     align-items: center;
     min-height: 100vh;
+    min-height: 100dvh;
     width: 100%;
     background: radial-gradient(circle at center, #171f2f 0%, #101828 100%);
     padding: 20px;

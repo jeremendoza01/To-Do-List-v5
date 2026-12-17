@@ -6,64 +6,61 @@ const FEATURES = [
     {
         id: 1,
         icon: "📂",
-        title: "Organiza Proyectos y Épicas",
-        description: "Estructura tu trabajo jerárquicamente en proyectos, épicas, historias de usuario y tareas.",
+        title: "Organizá Proyectos y Épicas",
+        description: "Estructurá tu trabajo jerárquicamente en proyectos, épicas, historias de usuario y tareas.",
         stats: "Estructura ágil completa",
-        color: "#465fff",
+        accent: "indigo",
     },
     {
         id: 2,
         icon: "📈",
         title: "Seguimiento en Tiempo Real",
-        description: "Visualiza el porcentaje de avance y estado de cada historia desde tu panel principal.",
+        description: "Visualizá el porcentaje de avance y estado de cada historia desde tu panel principal.",
         stats: "Métricas al instante",
-        color: "#38a169",
+        accent: "emerald",
     },
     {
         id: 3,
         icon: "📝",
         title: "Historias de Usuario",
-        description: "Asigna puntos de esfuerzo, estados de avance y responsables para cada requerimiento.",
+        description: "Asigná puntos de esfuerzo, estados de avance y responsables para cada requerimiento.",
         stats: "Control por estados",
-        color: "#805ad5",
+        accent: "violet",
     },
     {
         id: 4,
         icon: "✅",
         title: "Gestión Rápida de Tareas",
-        description: "Crea, edita, filtra y marca tareas como completadas con un solo clic.",
+        description: "Creá, editá, filtrá y marcá tareas como completadas con un solo clic.",
         stats: "Flujo sin fricciones",
-        color: "#3182ce",
+        accent: "sky",
     },
     {
         id: 5,
         icon: "👥",
         title: "Trabajo Colaborativo",
-        description: "Mantén a todo el equipo alineado con visibilidad clara sobre propietarios y miembros.",
+        description: "Mantené a todo el equipo alineado con visibilidad clara sobre propietarios y miembros.",
         stats: "Equipos sincronizados",
-        color: "#dd6b20",
+        accent: "amber",
     },
     {
         id: 6,
         icon: "🔒",
         title: "Cuentas Personalizadas",
-        description: "Regístrate en segundos y accede a tus proyectos desde cualquier dispositivo.",
+        description: "Registrate en segundos y accedé a tus proyectos desde cualquier dispositivo.",
         stats: "Acceso seguro 24/7",
-        color: "#0d9488",
+        accent: "teal",
     },
 ];
 
 const LandingFeatureCard = ({ feature }) => (
-    <div className="landing-feature-card">
-        <div
-            className="landing-feature-icon"
-            style={{ backgroundColor: `${feature.color}18`, color: feature.color }}
-        >
+    <div className={`landing-feature-card feature-${feature.accent}`}>
+        <div className="landing-feature-icon" aria-hidden="true">
             <span>{feature.icon}</span>
         </div>
         <h2 className="landing-feature-title">{feature.title}</h2>
         <p className="landing-feature-description">{feature.description}</p>
-        <span className="landing-feature-stats" style={{ color: feature.color }}>
+        <span className="landing-feature-stats">
             {feature.stats}
         </span>
     </div>
@@ -77,10 +74,10 @@ const HomePage = () => {
                 <section className="hero-section">
                     <span className="hero-badge">Gestión Ágil de Proyectos</span>
                     <h1 className="hero-title">
-                        Organiza tus Proyectos y Tareas con Claridad
+                        Organizá tus Proyectos y Tareas con Claridad
                     </h1>
                     <p className="hero-subtitle">
-                        Planifica épicas, prioriza historias de usuario y haz seguimiento del progreso de tu equipo en un solo lugar.
+                        Planificá épicas, priorizá historias de usuario y seguí el progreso de tu equipo en un solo lugar.
                     </p>
                     <div className="hero-cta-group">
                         <Link to="/register" className="hero-btn-primary">
@@ -102,7 +99,7 @@ const HomePage = () => {
             <footer className="footer">
                 <div className="footer-content">
                     <p className="footer-text">
-                        © 2026 Task Tracker Pro — Plataforma de gestión de proyectos y tareas
+                        © 2026 Task Tracker — Plataforma de gestión ágil de proyectos y tareas
                     </p>
                 </div>
             </footer>

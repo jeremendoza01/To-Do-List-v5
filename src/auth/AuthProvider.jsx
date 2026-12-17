@@ -76,7 +76,7 @@ export const AuthProvider = ({ children }) => {
     const login = async (username, password) => {
         const cleanIdentifier = String(username || "").trim();
         if (!cleanIdentifier) {
-            throw new Error("Ingresa tu nombre de usuario.");
+            throw new Error("Ingresá tu nombre de usuario.");
         }
 
         const { data } = await apiClient.post(

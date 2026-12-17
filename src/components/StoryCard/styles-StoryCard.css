@@ -94,6 +94,7 @@
     color: var(--text-main);
     margin: 0 0 6px;
     text-align: left;
+    overflow-wrap: anywhere;
 }
 
 .description {
@@ -102,6 +103,7 @@
     line-height: 1.5;
     margin: 0 0 16px;
     text-align: left;
+    overflow-wrap: anywhere;
 }
 
 .story-card-footer {
@@ -123,4 +125,11 @@
     font-size: 0.84rem;
     font-weight: 600;
     color: var(--primary-text);
+}
+
+@media (max-width: 480px) {
+    .story-card {
+        padding: 18px 16px;
+        min-height: 154px;
+    }
 }

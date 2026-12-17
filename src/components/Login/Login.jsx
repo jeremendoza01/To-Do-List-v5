@@ -19,7 +19,7 @@ const Login = () => {
         try {
             await login(username, password);
         } catch (err) {
-            setError(err.message || "Credenciales incorrectas. Verifica tu usuario y contraseña.");
+            setError(err.message || "Credenciales incorrectas. Verificá tu usuario y contraseña.");
         } finally {
             setSubmitting(false);
         }
@@ -33,7 +33,7 @@ const Login = () => {
                 <form className="form" onSubmit={handleSubmit}>
                     <h1 className="h1-inicio">Iniciar Sesión</h1>
                     <p className="auth-subtitle">
-                        Ingresa tus credenciales para acceder a tus proyectos
+                        Ingresá tus credenciales para acceder a tus proyectos
                     </p>
                     {error && <p className="error">{error}</p>}
 
@@ -58,7 +58,7 @@ const Login = () => {
                             className="input"
                             type="password"
                             autoComplete="current-password"
-                            placeholder="Ingresa tu contraseña"
+                            placeholder="Ingresá tu contraseña"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             required
@@ -70,9 +70,9 @@ const Login = () => {
                     </button>
 
                     <p className="auth-switch-text">
-                        ¿No tienes una cuenta?{" "}
+                        ¿No tenés una cuenta?{" "}
                         <Link to="/register" className="auth-switch-link">
-                            Regístrate aquí
+                            Registrate acá
                         </Link>
                     </p>
                 </form>

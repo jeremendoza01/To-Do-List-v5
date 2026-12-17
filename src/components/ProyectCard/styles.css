@@ -42,6 +42,7 @@
     font-weight: 700;
     color: var(--text-main);
     text-align: left;
+    overflow-wrap: anywhere;
 }
 
 .desc-proyect {
@@ -50,6 +51,7 @@
     color: var(--text-muted);
     text-align: left;
     line-height: 1.5;
+    overflow-wrap: anywhere;
 }
 
 .card-project-cta {
@@ -57,4 +59,11 @@
     font-weight: 600;
     color: var(--primary-text);
     text-align: right;
+}
+
+@media (max-width: 480px) {
+    .card-project {
+        padding: 18px 16px;
+        min-height: 152px;
+    }
 }
