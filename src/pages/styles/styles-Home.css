@@ -87,12 +87,14 @@
     border-radius: 10px;
     font-weight: 600;
     font-size: 0.96rem;
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--border-dashed);
+    box-shadow: var(--shadow-sm);
     transition: all 0.18s ease;
 }
 
 .hero-btn-secondary:hover {
     border-color: var(--primary);
+    background-color: var(--primary-hover-bg);
     color: var(--primary-text);
     transform: translateY(-2px);
 }

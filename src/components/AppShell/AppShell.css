@@ -49,18 +49,6 @@
     min-width: 0;
 }
 
-.shell-logo-mark {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #465fff 0%, #3641f5 100%);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    box-shadow: 0 4px 12px rgba(70, 95, 255, 0.35);
-}
-
 .shell-logo-text {
     font-size: 1.18rem;
     font-weight: 700;

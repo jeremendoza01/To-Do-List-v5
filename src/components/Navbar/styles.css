@@ -26,6 +26,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    min-width: 0;
 }
 
 .navbar-icon-btn {
@@ -58,21 +59,14 @@
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    font-size: 1.12rem;
+    font-size: 1.16rem;
     font-weight: 700;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
     color: var(--text-main);
     text-decoration: none;
     margin-left: 2px;
-}
-
-.brand-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background-color: var(--primary);
-    box-shadow: 0 0 10px rgba(70, 95, 255, 0.7);
-    display: inline-block;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 /* Botones de autenticación en Navbar pública */
@@ -80,39 +74,54 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    flex-shrink: 0;
 }
 
 .text-login {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     font-size: 0.88rem;
     font-weight: 600;
     color: #ffffff;
     text-decoration: none;
     padding: 9px 16px;
     background-color: var(--primary);
+    border: 1px solid var(--primary);
     border-radius: 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(70, 95, 255, 0.26);
     transition: all 0.18s ease;
 }
 
 .text-login:hover {
     background-color: var(--primary-dark);
+    border-color: var(--primary-dark);
     transform: translateY(-1px);
 }
 
 .text-register {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     font-size: 0.88rem;
     font-weight: 600;
     color: var(--text-main);
     text-decoration: none;
-    padding: 8px 15px;
-    background-color: transparent;
+    padding: 9px 15px;
+    background-color: var(--surface-subtle);
     border: 1px solid var(--border-color);
     border-radius: 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
     transition: all 0.18s ease;
 }
 
 .text-register:hover {
-    background-color: var(--surface-subtle);
-    border-color: var(--border-dashed);
+    background-color: var(--primary-light);
+    border-color: var(--primary);
+    color: var(--primary-text);
 }
 
 .nav-back-home {
@@ -180,7 +189,7 @@
 .sidebar-link {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 11px;
     padding: 11px 14px;
     border-radius: 10px;
     color: var(--sidebar-text);
@@ -189,6 +198,16 @@
     font-weight: 500;
     transition: all 0.16s ease;
     text-align: left;
+}
+
+.sidebar-link-icon {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    opacity: 0.85;
+}
+
+.sidebar-link.active .sidebar-link-icon {
+    opacity: 1;
 }
 
 .sidebar-link:hover {
@@ -212,14 +231,20 @@
     }
 
     .navbar-brand {
-        font-size: 1rem;
-        gap: 7px;
+        font-size: 1.04rem;
+        gap: 9px;
     }
 
     .text-login,
     .text-register {
-        padding: 7px 12px;
+        padding: 8px 13px;
         font-size: 0.84rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .nav-auth-buttons .text-register:not(.nav-back-home) {
+        display: none;
     }
 }
 
@@ -233,12 +258,34 @@
         gap: 8px;
     }
 
+    .top-navbar-left {
+        gap: 8px;
+    }
+
+    .navbar-icon-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 1.15rem;
+    }
+
+    .navbar-brand {
+        font-size: 0.98rem;
+        gap: 8px;
+    }
+
+    .navbar-brand .brand-logo-mark {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+    }
+
     .nav-auth-buttons {
         gap: 7px;
     }
 
-    .nav-auth-buttons .text-register:not(.nav-back-home) {
-        display: none;
+    .text-login {
+        padding: 7px 12px;
+        font-size: 0.82rem;
     }
 
     .nav-back-home {

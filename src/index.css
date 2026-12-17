@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap');
-
 :root {
     color-scheme: light;
     --primary: #465fff;
@@ -130,6 +128,11 @@
     box-sizing: border-box;
 }
 
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
 html,
 body {
     overflow-x: clip;
@@ -143,6 +146,25 @@ body {
     color: var(--text-main);
     -webkit-font-smoothing: antialiased;
     transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Isotipo compartido de marca (Navbar pública, Login, Register y AppShell) */
+.brand-logo-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #465fff 0%, #3641f5 100%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(70, 95, 255, 0.35);
+}
+
+.brand-logo-mark-sm {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
 }
 
 /* Contenedor de vistas internas dentro del AppShell */
@@ -530,6 +552,9 @@ body {
     justify-content: space-between;
     gap: 14px;
     flex-wrap: wrap;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     margin-bottom: 18px;
 }
 
@@ -538,6 +563,7 @@ body {
     display: flex;
     align-items: center;
     flex: 1 1 260px;
+    min-width: 0;
     max-width: 380px;
 }
 
@@ -601,6 +627,8 @@ body {
     flex-wrap: wrap;
     gap: 4px;
     padding: 4px;
+    max-width: 100%;
+    min-width: 0;
     background-color: var(--surface-subtle);
     border: 1px solid var(--border-color);
     border-radius: 11px;
@@ -610,6 +638,7 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    min-width: 0;
     padding: 6px 12px;
     border: none;
     border-radius: 8px;

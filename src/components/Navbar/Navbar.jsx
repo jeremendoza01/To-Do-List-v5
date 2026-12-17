@@ -1,8 +1,18 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { HiMenu, HiOutlineX } from "react-icons/hi";
+import {
+    HiMenu,
+    HiOutlineX,
+    HiOutlineHome,
+    HiOutlineViewGrid,
+    HiOutlineFolder,
+    HiOutlineDocumentText,
+    HiOutlineLogin,
+    HiOutlineUserAdd,
+} from "react-icons/hi";
 import { useAuth } from "../../auth/useAuth";
 import ThemeToggle from "../ThemeToggle/ThemeToggle";
+import BrandLogoMark from "../BrandLogo/BrandLogoMark";
 import "./styles.css";
 
 function Navbar() {
@@ -32,8 +42,8 @@ function Navbar() {
                             <HiMenu />
                         </button>
                         <Link to="/" className="navbar-brand">
-                            <span className="brand-dot" />
-                            Task Tracker
+                            <BrandLogoMark />
+                            <span>Task Tracker</span>
                         </Link>
                     </div>
 
@@ -63,10 +73,10 @@ function Navbar() {
 
             <aside className={`sidebar-drawer ${isSidebarOpen ? "open" : ""}`}>
                 <div className="sidebar-header">
-                    <span className="navbar-brand">
-                        <span className="brand-dot" />
-                        Task Tracker
-                    </span>
+                    <Link to="/" className="navbar-brand" onClick={closeSidebar}>
+                        <BrandLogoMark />
+                        <span>Task Tracker</span>
+                    </Link>
                     <button
                         type="button"
                         className="navbar-icon-btn"
@@ -85,7 +95,8 @@ function Navbar() {
                                 onClick={closeSidebar}
                                 className={`sidebar-link ${location.pathname === "/" ? "active" : ""}`}
                             >
-                                🏠 Inicio
+                                <HiOutlineHome className="sidebar-link-icon" aria-hidden="true" />
+                                <span>Inicio</span>
                             </Link>
                         </li>
                         {isAuthenticated ? (
@@ -96,7 +107,8 @@ function Navbar() {
                                         onClick={closeSidebar}
                                         className="sidebar-link"
                                     >
-                                        📊 Mi Panel
+                                        <HiOutlineViewGrid className="sidebar-link-icon" aria-hidden="true" />
+                                        <span>Mi Panel</span>
                                     </Link>
                                 </li>
                                 <li>
@@ -105,7 +117,8 @@ function Navbar() {
                                         onClick={closeSidebar}
                                         className="sidebar-link"
                                     >
-                                        📂 Mis Proyectos
+                                        <HiOutlineFolder className="sidebar-link-icon" aria-hidden="true" />
+                                        <span>Mis Proyectos</span>
                                     </Link>
                                 </li>
                                 <li>
@@ -114,7 +127,8 @@ function Navbar() {
                                         onClick={closeSidebar}
                                         className="sidebar-link"
                                     >
-                                        📝 Mis Historias
+                                        <HiOutlineDocumentText className="sidebar-link-icon" aria-hidden="true" />
+                                        <span>Mis Historias</span>
                                     </Link>
                                 </li>
                             </>
@@ -126,7 +140,8 @@ function Navbar() {
                                         onClick={closeSidebar}
                                         className="sidebar-link"
                                     >
-                                        🔑 Iniciar Sesión
+                                        <HiOutlineLogin className="sidebar-link-icon" aria-hidden="true" />
+                                        <span>Iniciar Sesión</span>
                                     </Link>
                                 </li>
                                 <li>
@@ -135,7 +150,8 @@ function Navbar() {
                                         onClick={closeSidebar}
                                         className="sidebar-link"
                                     >
-                                        ✨ Crear Cuenta
+                                        <HiOutlineUserAdd className="sidebar-link-icon" aria-hidden="true" />
+                                        <span>Crear Cuenta</span>
                                     </Link>
                                 </li>
                             </>
