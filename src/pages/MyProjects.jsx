@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { HiOutlineSearch, HiOutlineX } from "react-icons/hi";
 import ProjectCard from "../components/ProyectCard/ProyectCard";
 import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
@@ -13,14 +14,22 @@ const PROJECT_EVENTS = ["PROJECT_CREATED", "PROJECT_UPDATED", "PROJECT_DELETED"]
 export const MyProjects = () => {
     const { data: projects, loading: loadingProjects, refetch } = useFetchProjects();
     const { showToast } = useToast();
+    const [searchParams, setSearchParams] = useSearchParams();
 
-    const [showForm, setShowForm] = useState(false);
+    const [showForm, setShowForm] = useState(() => searchParams.get("new") === "1");
     const [searchQuery, setSearchQuery] = useState("");
     const [name, setName] = useState("");
     const [description, setDescription] = useState("");
     const [icon, setIcon] = useState("🚀");
     const [submitting, setSubmitting] = useState(false);
     const [formError, setFormError] = useState("");
+
+    useEffect(() => {
+        if (searchParams.get("new") === "1") {
+            setShowForm(true);
+            setSearchParams({}, { replace: true });
+        }
+    }, [searchParams, setSearchParams]);
 
     const filteredProjects = useMemo(() => {
         const query = searchQuery.trim().toLowerCase();

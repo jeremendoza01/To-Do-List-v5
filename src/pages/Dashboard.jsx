@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
 import {
     HiChevronUp,
@@ -18,6 +18,7 @@ import { useToast } from "../toast/useToast";
 import { apiClient } from "../services/apiClient";
 import { getTaskStatusMeta } from "../utils/statusHelpers";
 import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
+import { ConfirmModal } from "../components/ConfirmModal/ConfirmModal";
 import "./styles/styles-Dashboard.css";
 
 const DASHBOARD_EVENTS = [
@@ -59,6 +60,10 @@ export const Dashboard = () => {
     const [pageSize, setPageSize] = useState(4);
     const [currentPage, setCurrentPage] = useState(1);
     const [isTasksCollapsed, setIsTasksCollapsed] = useState(false);
+    const [taskToDelete, setTaskToDelete] = useState(null);
+    const [deletingTask, setDeletingTask] = useState(false);
+
+    const taskBoardRef = useRef(null);
 
     const fetchDashboardData = useCallback(
         async ({ silent = false } = {}) => {
@@ -103,20 +108,28 @@ export const Dashboard = () => {
         }
     };
 
-    const handleDeleteTask = async (taskId) => {
+    const handleConfirmDeleteTask = async () => {
+        if (!taskToDelete) return;
+        setDeletingTask(true);
         try {
-            await apiClient.delete(`/tasks/${taskId}`);
-            setTasks((prev) => prev.filter((t) => t.id !== taskId));
+            await apiClient.delete(`/tasks/${taskToDelete.id}`);
+            setTasks((prev) => prev.filter((t) => t.id !== taskToDelete.id));
+            setTaskToDelete(null);
             showToast("Tarea eliminada");
         } catch (err) {
             console.error("Error al eliminar tarea:", err);
+            setTaskToDelete(null);
             showToast(err.message || "No se pudo eliminar la tarea.", "error");
+        } finally {
+            setDeletingTask(false);
         }
     };
 
-    // Estadísticas por proyecto para el gráfico de barras vertical
-    const projectBars = useMemo(() => {
-        if (!projects.length) return [];
+    // Estadísticas por proyecto para el gráfico de barras y Proyectos Recientes
+    const { projectStatsMap, projectBars } = useMemo(() => {
+        if (!projects.length) {
+            return { projectStatsMap: new Map(), projectBars: [] };
+        }
 
         const epicToProject = new Map(epics.map((e) => [e.id, e.project_id]));
         const storyToProject = new Map(
@@ -124,7 +137,7 @@ export const Dashboard = () => {
         );
 
         const statsByProject = new Map(
-            projects.map((p) => [p.id, { total: 0, done: 0 }])
+            projects.map((p) => [p.id, { total: 0, done: 0, percent: 0 }])
         );
 
         for (const task of tasks) {
@@ -135,9 +148,13 @@ export const Dashboard = () => {
             if (task.done) entry.done += 1;
         }
 
-        return projects.slice(0, 6).map((proj) => {
-            const st = statsByProject.get(proj.id) || { total: 0, done: 0 };
-            const percent = st.total > 0 ? Math.round((st.done / st.total) * 100) : 0;
+        for (const entry of statsByProject.values()) {
+            entry.percent =
+                entry.total > 0 ? Math.round((entry.done / entry.total) * 100) : 0;
+        }
+
+        const bars = projects.slice(0, 6).map((proj) => {
+            const st = statsByProject.get(proj.id) || { total: 0, done: 0, percent: 0 };
             const shortLabel =
                 proj.name.length > 16 ? `${proj.name.slice(0, 15)}…` : proj.name;
             return {
@@ -146,9 +163,11 @@ export const Dashboard = () => {
                 shortLabel,
                 total: st.total,
                 done: st.done,
-                percent,
+                percent: st.percent,
             };
         });
+
+        return { projectStatsMap: statsByProject, projectBars: bars };
     }, [projects, epics, stories, tasks]);
 
     if (isLoading || loadingData) {
@@ -176,11 +195,14 @@ export const Dashboard = () => {
     ).length;
     const storiesTodo = stories.length - storiesInProgress - storiesDone;
 
-    const filteredTasks = tasks.filter((task) => {
-        if (filter === "done") return task.done;
-        if (filter === "pending") return !task.done;
-        return true;
-    });
+    // Ordena siempre pendientes primero para priorizar trabajo activo en la página 1
+    const filteredTasks = tasks
+        .filter((task) => {
+            if (filter === "done") return task.done;
+            if (filter === "pending") return !task.done;
+            return true;
+        })
+        .sort((a, b) => Number(Boolean(a.done)) - Number(Boolean(b.done)));
 
     const isShowingAll = pageSize === "all";
     const totalTaskPages = isShowingAll
@@ -204,6 +226,15 @@ export const Dashboard = () => {
     const handlePageSizeChange = (nextSize) => {
         setPageSize(nextSize);
         setCurrentPage(1);
+    };
+
+    const handleFocusTaskFilter = (nextFilter) => {
+        setIsTasksCollapsed(false);
+        setFilter(nextFilter);
+        setCurrentPage(1);
+        window.requestAnimationFrame(() => {
+            taskBoardRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
     };
 
     const todayFormatted = new Date().toLocaleDateString("es-ES", {
@@ -231,15 +262,19 @@ export const Dashboard = () => {
                     <Link to="/my-stories" className="btn-outline">
                         Ver Historias
                     </Link>
-                    <Link to="/my-projects" className="btn-primary">
+                    <Link to="/my-projects?new=1" className="btn-primary">
                         <HiOutlinePlus /> Nuevo Proyecto
                     </Link>
                 </div>
             </header>
 
-            {/* Tira superior compacta de 4 KPIs en una sola fila */}
+            {/* Tira superior compacta de 4 KPIs interactivos */}
             <section className="dash-kpi-grid">
-                <div className="ta-kpi-card">
+                <Link
+                    to="/my-projects"
+                    className="ta-kpi-card ta-kpi-interactive"
+                    title="Ir a Mis Proyectos"
+                >
                     <div className="ta-kpi-top">
                         <span className="ta-kpi-label">Proyectos Activos</span>
                         <div className="ta-kpi-icon-box ta-icon-indigo">
@@ -252,9 +287,13 @@ export const Dashboard = () => {
                             {epics.length} épicas
                         </span>
                     </div>
-                </div>
+                </Link>
 
-                <div className="ta-kpi-card">
+                <Link
+                    to="/my-stories?status=progress"
+                    className="ta-kpi-card ta-kpi-interactive"
+                    title="Ver historias en progreso"
+                >
                     <div className="ta-kpi-top">
                         <span className="ta-kpi-label">Historias en Curso</span>
                         <div className="ta-kpi-icon-box ta-icon-neutral">
@@ -267,9 +306,14 @@ export const Dashboard = () => {
                             {storiesTodo} por hacer · {storiesDone} listas
                         </span>
                     </div>
-                </div>
+                </Link>
 
-                <div className="ta-kpi-card">
+                <button
+                    type="button"
+                    className="ta-kpi-card ta-kpi-interactive"
+                    onClick={() => handleFocusTaskFilter("pending")}
+                    title="Filtrar tareas pendientes"
+                >
                     <div className="ta-kpi-top">
                         <span className="ta-kpi-label">Tareas Pendientes</span>
                         <div className="ta-kpi-icon-box ta-icon-amber">
@@ -280,9 +324,14 @@ export const Dashboard = () => {
                         <strong className="ta-kpi-value">{pendingTasksCount}</strong>
                         <span className="ta-pill ta-pill-amber">Por completar</span>
                     </div>
-                </div>
+                </button>
 
-                <div className="ta-kpi-card">
+                <button
+                    type="button"
+                    className="ta-kpi-card ta-kpi-interactive"
+                    onClick={() => handleFocusTaskFilter("done")}
+                    title="Filtrar tareas completadas"
+                >
                     <div className="ta-kpi-top">
                         <span className="ta-kpi-label">Tareas Completadas</span>
                         <div className="ta-kpi-icon-box ta-icon-green">
@@ -298,7 +347,7 @@ export const Dashboard = () => {
                             {progressPercent}% listo
                         </span>
                     </div>
-                </div>
+                </button>
             </section>
 
             {/* Fila analítica equilibrada: Gráfico de Barras (7fr) | Gauge Avance Global (5fr) */}
@@ -425,7 +474,10 @@ export const Dashboard = () => {
 
             {/* Sección Inferior: Tablero de Tareas + Proyectos Recientes */}
             <div className="dashboard-main-grid">
-                <section className={`ta-card ${isTasksCollapsed ? "panel-collapsed" : ""}`}>
+                <section
+                    ref={taskBoardRef}
+                    className={`ta-card ${isTasksCollapsed ? "panel-collapsed" : ""}`}
+                >
                     <div className="panel-header">
                         <div className="panel-title-group">
                             <h2 className="ta-card-title">Tablero de Tareas</h2>
@@ -545,7 +597,7 @@ export const Dashboard = () => {
                                                     <button
                                                         type="button"
                                                         className="task-delete-btn"
-                                                        onClick={() => handleDeleteTask(task.id)}
+                                                        onClick={() => setTaskToDelete(task)}
                                                         title="Eliminar tarea"
                                                     >
                                                         Eliminar
@@ -608,23 +660,52 @@ export const Dashboard = () => {
                         </div>
                         {projects.length > 0 ? (
                             <ul className="dashboard-project-list">
-                                {projects.slice(0, 4).map((proj) => (
-                                    <li key={proj.id}>
-                                        <Link
-                                            to={`/my-projects/${proj.id}`}
-                                            className="dashboard-project-item"
-                                        >
-                                            <span className="project-icon">
-                                                {proj.icon || "📁"}
-                                            </span>
-                                            <div className="project-item-info">
-                                                <strong>{proj.name}</strong>
-                                                <p>{proj.description}</p>
-                                            </div>
-                                            <span className="project-arrow">→</span>
-                                        </Link>
-                                    </li>
-                                ))}
+                                {projects.slice(0, 4).map((proj) => {
+                                    const projStats = projectStatsMap.get(proj.id) || {
+                                        total: 0,
+                                        done: 0,
+                                        percent: 0,
+                                    };
+                                    return (
+                                        <li key={proj.id}>
+                                            <Link
+                                                to={`/my-projects/${proj.id}`}
+                                                className="dashboard-project-item"
+                                            >
+                                                <span className="project-icon">
+                                                    {proj.icon || "📁"}
+                                                </span>
+                                                <div className="project-item-info">
+                                                    <div className="project-item-top">
+                                                        <strong>{proj.name}</strong>
+                                                        <span className="project-progress-pill">
+                                                            {projStats.total > 0
+                                                                ? `${projStats.percent}%`
+                                                                : "0%"}
+                                                        </span>
+                                                    </div>
+                                                    <p>{proj.description}</p>
+                                                    <div className="project-mini-progress">
+                                                        <div className="project-mini-track">
+                                                            <div
+                                                                className="project-mini-fill"
+                                                                style={{
+                                                                    width: `${projStats.percent}%`,
+                                                                }}
+                                                            />
+                                                        </div>
+                                                        <span className="project-mini-count">
+                                                            {projStats.total > 0
+                                                                ? `${projStats.done}/${projStats.total} tareas`
+                                                                : "Sin tareas"}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <span className="project-arrow">→</span>
+                                            </Link>
+                                        </li>
+                                    );
+                                })}
                             </ul>
                         ) : (
                             <div className="panel-empty">
@@ -666,6 +747,21 @@ export const Dashboard = () => {
                     </section>
                 </div>
             </div>
+
+            <ConfirmModal
+                isOpen={Boolean(taskToDelete)}
+                title="Eliminar tarea"
+                message={
+                    taskToDelete?.name
+                        ? `¿Seguro que querés eliminar la tarea "${taskToDelete.name}"?`
+                        : "¿Seguro que querés eliminar esta tarea?"
+                }
+                confirmLabel="Sí, eliminar"
+                variant="danger"
+                loading={deletingTask}
+                onConfirm={handleConfirmDeleteTask}
+                onCancel={() => setTaskToDelete(null)}
+            />
         </div>
     );
 };
