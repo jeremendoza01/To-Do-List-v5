@@ -395,9 +395,9 @@
 .shell-main {
     flex: 1;
     min-width: 0;
-    padding: 26px 28px 56px;
+    padding: 20px 24px 44px;
     width: 100%;
-    max-width: 1380px;
+    max-width: 1520px;
     margin: 0 auto;
 }
 
