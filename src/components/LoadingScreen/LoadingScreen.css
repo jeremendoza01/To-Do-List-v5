@@ -1,20 +1,20 @@
-/* Pantalla de carga completa e inline moderna */
+/* Pantalla de carga completa e inline estilo TailAdmin */
 .loading-screen {
     display: flex;
     justify-content: center;
     align-items: center;
     min-height: 100vh;
+    min-height: 100dvh;
     width: 100%;
-    background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+    background: radial-gradient(circle at center, #171f2f 0%, #101828 100%);
     padding: 20px;
-    font-family: "Poppins", "Noto Sans", sans-serif;
 }
 
 .loading-overlay {
     position: fixed;
     inset: 0;
     z-index: 2000;
-    background: rgba(15, 23, 42, 0.88);
+    background: rgba(16, 24, 40, 0.84);
     backdrop-filter: blur(6px);
 }
 
@@ -24,7 +24,6 @@
     align-items: center;
     width: 100%;
     padding: 48px 20px;
-    font-family: "Poppins", "Noto Sans", sans-serif;
 }
 
 .loading-card {
@@ -32,34 +31,33 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
-    padding: 36px 44px;
-    border-radius: 20px;
+    padding: 34px 42px;
+    border-radius: 18px;
     max-width: 360px;
     width: 100%;
 }
 
 .loading-screen .loading-card {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(23, 31, 47, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     backdrop-filter: blur(12px);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
 }
 
 .loading-inline-container .loading-card {
     background: var(--card-bg);
     border: 1px solid var(--border-color);
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--shadow-sm);
 }
 
-/* Spinner Orbital Multicapa */
 .orbital-loader {
     position: relative;
-    width: 76px;
-    height: 76px;
+    width: 68px;
+    height: 68px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
 }
 
 .orbital-ring {
@@ -69,59 +67,58 @@
 }
 
 .ring-outer {
-    width: 76px;
-    height: 76px;
-    border-top-color: #17a2b8;
-    border-right-color: rgba(23, 162, 184, 0.35);
+    width: 68px;
+    height: 68px;
+    border-top-color: #465fff;
+    border-right-color: rgba(70, 95, 255, 0.35);
     animation: orbitSpin 1.2s cubic-bezier(0.5, 0.1, 0.5, 0.9) infinite;
 }
 
 .ring-middle {
-    width: 52px;
-    height: 52px;
-    border-bottom-color: #38bdf8;
-    border-left-color: rgba(56, 189, 248, 0.35);
+    width: 46px;
+    height: 46px;
+    border-bottom-color: #7592ff;
+    border-left-color: rgba(117, 146, 255, 0.35);
     animation: orbitSpinReverse 0.95s linear infinite;
 }
 
 .orbital-core {
-    width: 18px;
-    height: 18px;
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #17a2b8, #38bdf8);
-    box-shadow: 0 0 16px rgba(23, 162, 184, 0.8);
+    background: linear-gradient(135deg, #465fff, #7592ff);
+    box-shadow: 0 0 14px rgba(70, 95, 255, 0.75);
     animation: corePulse 1.4s ease-in-out infinite;
 }
 
 .loading-brand {
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     font-weight: 700;
-    letter-spacing: 2px;
-    color: #17a2b8;
+    letter-spacing: 1.8px;
+    color: var(--primary-text);
     margin-bottom: 6px;
 }
 
 .loading-message {
-    margin: 0 0 18px;
-    font-size: 0.96rem;
+    margin: 0 0 16px;
+    font-size: 0.92rem;
     font-weight: 500;
 }
 
 .loading-screen .loading-message {
-    color: #e2e8f0;
+    color: #e4e7ec;
 }
 
 .loading-inline-container .loading-message {
     color: var(--text-muted);
 }
 
-/* Barra de progreso animada */
 .loading-progress-track {
     width: 100%;
-    height: 6px;
+    height: 5px;
     border-radius: 999px;
     overflow: hidden;
-    background: rgba(23, 162, 184, 0.16);
+    background: rgba(70, 95, 255, 0.18);
     position: relative;
 }
 
@@ -129,44 +126,26 @@
     width: 45%;
     height: 100%;
     border-radius: 999px;
-    background: linear-gradient(90deg, #17a2b8, #38bdf8, #17a2b8);
+    background: linear-gradient(90deg, #465fff, #7592ff, #465fff);
     animation: progressSlide 1.35s ease-in-out infinite;
 }
 
 @keyframes orbitSpin {
-    0% {
-        transform: rotate(0deg);
-    }
-    100% {
-        transform: rotate(360deg);
-    }
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
 }
 
 @keyframes orbitSpinReverse {
-    0% {
-        transform: rotate(360deg);
-    }
-    100% {
-        transform: rotate(0deg);
-    }
+    0% { transform: rotate(360deg); }
+    100% { transform: rotate(0deg); }
 }
 
 @keyframes corePulse {
-    0%, 100% {
-        transform: scale(0.85);
-        opacity: 0.8;
-    }
-    50% {
-        transform: scale(1.15);
-        opacity: 1;
-    }
+    0%, 100% { transform: scale(0.85); opacity: 0.8; }
+    50% { transform: scale(1.15); opacity: 1; }
 }
 
 @keyframes progressSlide {
-    0% {
-        transform: translateX(-110%);
-    }
-    100% {
-        transform: translateX(230%);
-    }
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(230%); }
 }

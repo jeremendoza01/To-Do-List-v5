@@ -56,6 +56,9 @@ const Register = () => {
             <div className="div-login">
                 <form className="form form-register" onSubmit={handleSubmit}>
                     <h1 className="h1-inicio">Crear Cuenta</h1>
+                    <p className="auth-subtitle">
+                        Completá tus datos para empezar a organizar tus proyectos
+                    </p>
                     {error && <p className="error">{error}</p>}
 
                     <div className="div-usuario">
@@ -135,7 +138,7 @@ const Register = () => {
                             className="input"
                             type="password"
                             autoComplete="new-password"
-                            placeholder="Repite tu contraseña"
+                            placeholder="Repetí tu contraseña"
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
                             required
@@ -147,9 +150,9 @@ const Register = () => {
                     </button>
 
                     <p className="auth-switch-text">
-                        ¿Ya tienes una cuenta?{' '}
+                        ¿Ya tenés una cuenta?{' '}
                         <Link to="/login" className="auth-switch-link">
-                            Inicia sesión aquí
+                            Iniciá sesión acá
                         </Link>
                     </p>
                 </form>

@@ -1,0 +1,515 @@
+/* Layout persistente estilo TailAdmin: Sidebar izquierda + Topbar limpia */
+.app-shell {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+}
+
+/* Sidebar */
+.shell-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 260px;
+    background-color: var(--sidebar-bg);
+    border-right: 1px solid var(--sidebar-border);
+    display: flex;
+    flex-direction: column;
+    z-index: 950;
+    transition: width 0.22s ease, transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.app-shell.sidebar-collapsed .shell-sidebar {
+    width: 80px;
+}
+
+.shell-sidebar-brand {
+    height: 68px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--sidebar-border);
+}
+
+.app-shell.sidebar-collapsed .shell-sidebar-brand {
+    justify-content: center;
+    padding: 0 12px;
+}
+
+.shell-logo-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    text-decoration: none;
+    color: var(--text-main);
+    min-width: 0;
+}
+
+.shell-logo-text {
+    font-size: 1.18rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text-main);
+    white-space: nowrap;
+}
+
+.app-shell.sidebar-collapsed .shell-logo-text {
+    display: none;
+}
+
+.shell-mobile-close {
+    display: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background-color: var(--surface-subtle);
+    color: var(--text-main);
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+
+/* Navegación del Sidebar */
+.shell-nav {
+    flex: 1;
+    padding: 20px 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.shell-nav-heading {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--sidebar-muted);
+    padding: 0 12px;
+    margin-bottom: 10px;
+}
+
+.app-shell.sidebar-collapsed .shell-nav-heading {
+    text-align: center;
+    padding: 0;
+    font-size: 0.65rem;
+}
+
+.shell-nav-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.shell-nav-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--sidebar-text);
+    background: transparent;
+    border: none;
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease;
+    text-align: left;
+}
+
+.app-shell.sidebar-collapsed .shell-nav-item {
+    justify-content: center;
+    padding: 11px;
+}
+
+.app-shell.sidebar-collapsed .shell-nav-label {
+    display: none;
+}
+
+.shell-nav-icon {
+    font-size: 1.25rem;
+    flex-shrink: 0;
+    opacity: 0.85;
+}
+
+.shell-nav-item:hover {
+    background-color: var(--sidebar-hover);
+    color: var(--text-main);
+}
+
+.shell-nav-item.active {
+    background-color: var(--sidebar-active-bg);
+    color: var(--sidebar-active-text);
+    font-weight: 600;
+}
+
+.shell-nav-item.active .shell-nav-icon {
+    opacity: 1;
+}
+
+.shell-nav-logout:hover {
+    background-color: var(--danger-light);
+    color: var(--danger);
+}
+
+/* Tarjeta inferior del Sidebar (estado WebSocket) */
+.shell-sidebar-footer {
+    padding: 14px;
+    border-top: 1px solid var(--sidebar-border);
+}
+
+.app-shell.sidebar-collapsed .shell-sidebar-footer {
+    display: none;
+}
+
+.shell-ws-card {
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 14px;
+}
+
+.shell-ws-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    font-size: 0.84rem;
+    color: var(--text-main);
+}
+
+.shell-ws-card.is-live .realtime-dot {
+    background-color: var(--status-done-accent);
+    box-shadow: 0 0 8px rgba(50, 213, 131, 0.7);
+}
+
+.shell-ws-card.is-reconnecting .realtime-dot {
+    background-color: var(--status-todo-accent);
+}
+
+.shell-ws-card p {
+    margin: 0;
+    font-size: 0.76rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+}
+
+/* Cuerpo principal (Topbar + Main) */
+.shell-body {
+    flex: 1;
+    min-width: 0;
+    margin-left: 260px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: clip;
+    transition: margin-left 0.22s ease;
+}
+
+.app-shell.sidebar-collapsed .shell-body {
+    margin-left: 80px;
+}
+
+/* Topbar */
+.shell-topbar {
+    height: 68px;
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    background-color: var(--header-bg);
+    border-bottom: 1px solid var(--header-border);
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.shell-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+}
+
+.shell-icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background-color: transparent;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    padding: 0;
+}
+
+.shell-icon-btn:hover {
+    background-color: var(--surface-subtle);
+    color: var(--text-main);
+}
+
+.shell-page-heading {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-left: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.shell-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+/* Estilo del botón circular de ThemeToggle dentro de la Topbar */
+.shell-topbar .theme-toggle-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--border-color);
+    background-color: transparent;
+    color: var(--text-muted);
+    font-size: 1.2rem;
+}
+
+.shell-topbar .theme-toggle-btn:hover {
+    background-color: var(--surface-subtle);
+    border-color: var(--border-dashed);
+    color: var(--text-main);
+    transform: none;
+}
+
+/* Badge en vivo en Topbar */
+.shell-topbar .realtime-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    border: 1px solid var(--border-color);
+    user-select: none;
+}
+
+.shell-topbar .realtime-status-pill.is-live {
+    background-color: var(--status-done-bg);
+    border-color: var(--status-done-border);
+    color: var(--status-done-text);
+}
+
+.shell-topbar .realtime-status-pill.is-reconnecting {
+    background-color: var(--status-todo-bg);
+    border-color: var(--status-todo-border);
+    color: var(--status-todo-text);
+}
+
+.realtime-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.shell-topbar .realtime-status-pill.is-live .realtime-dot {
+    background-color: var(--status-done-accent);
+    animation: shellPulse 2.2s ease-in-out infinite;
+}
+
+.shell-topbar .realtime-status-pill.is-reconnecting .realtime-dot {
+    background-color: var(--status-todo-accent);
+    animation: shellPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes shellPulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.45;
+        transform: scale(0.84);
+    }
+}
+
+/* Perfil en Topbar */
+.shell-user-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 12px 4px 5px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background-color: transparent;
+    color: var(--text-main);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: all 0.16s ease;
+}
+
+.shell-user-link:hover,
+.shell-user-link.active {
+    background-color: var(--surface-subtle);
+    border-color: var(--primary);
+}
+
+.shell-user-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #465fff 0%, #7592ff 100%);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.84rem;
+    font-weight: 700;
+}
+
+/* Área de contenido */
+.shell-main {
+    flex: 1;
+    min-width: 0;
+    padding: 20px 24px 44px;
+    width: 100%;
+    max-width: 1520px;
+    margin: 0 auto;
+}
+
+/* Backdrop móvil */
+.shell-backdrop {
+    display: none;
+}
+
+/* Responsive Tablet & Mobile */
+@media (max-width: 1024px) {
+    .shell-sidebar {
+        transform: translateX(-100%);
+        width: min(270px, 85vw) !important;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .shell-sidebar.mobile-open {
+        transform: translateX(0);
+    }
+
+    .app-shell.sidebar-collapsed .shell-logo-text,
+    .app-shell.sidebar-collapsed .shell-nav-label {
+        display: inline;
+    }
+
+    .app-shell.sidebar-collapsed .shell-sidebar-footer {
+        display: block;
+    }
+
+    .app-shell.sidebar-collapsed .shell-nav-heading {
+        text-align: left;
+        padding: 0 12px;
+        font-size: 0.7rem;
+    }
+
+    .app-shell.sidebar-collapsed .shell-nav-item {
+        justify-content: flex-start;
+        padding: 10px 12px;
+    }
+
+    .shell-mobile-close {
+        display: inline-flex;
+    }
+
+    .shell-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background-color: rgba(16, 24, 40, 0.55);
+        backdrop-filter: blur(2px);
+        z-index: 940;
+    }
+
+    .shell-body,
+    .app-shell.sidebar-collapsed .shell-body {
+        margin-left: 0;
+    }
+
+    .shell-topbar {
+        padding: 0 16px;
+    }
+
+    .shell-main {
+        padding: 20px 16px 44px;
+    }
+}
+
+@media (max-width: 640px) {
+    .shell-user-name,
+    .shell-topbar .realtime-label {
+        display: none;
+    }
+
+    .shell-user-link {
+        padding: 4px;
+    }
+
+    .shell-topbar .realtime-status-pill {
+        padding: 7px;
+    }
+
+    .shell-page-heading {
+        font-size: 0.92rem;
+    }
+}
+
+@media (max-width: 420px) {
+    .shell-topbar {
+        height: 60px;
+        padding: 0 12px;
+        gap: 8px;
+    }
+
+    .shell-topbar-left,
+    .shell-topbar-right {
+        gap: 7px;
+    }
+
+    .shell-icon-btn,
+    .shell-topbar .theme-toggle-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 1.12rem;
+    }
+
+    .shell-user-avatar {
+        width: 28px;
+        height: 28px;
+        font-size: 0.78rem;
+    }
+
+    .shell-main {
+        padding: 16px 12px 38px;
+    }
+}

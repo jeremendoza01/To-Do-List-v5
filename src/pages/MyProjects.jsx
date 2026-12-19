@@ -1,23 +1,45 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { HiOutlineSearch, HiOutlineX } from "react-icons/hi";
 import ProjectCard from "../components/ProyectCard/ProyectCard";
-import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
 import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
 import "./styles/styles-MyProjects.css";
 import { useFetchProjects } from "../hooks/hookMyProjects";
 import { useRealtimeEvent } from "../realtime/useRealtime";
+import { useToast } from "../toast/useToast";
 import { apiClient } from "../services/apiClient";
 
 const PROJECT_EVENTS = ["PROJECT_CREATED", "PROJECT_UPDATED", "PROJECT_DELETED"];
 
 export const MyProjects = () => {
     const { data: projects, loading: loadingProjects, refetch } = useFetchProjects();
+    const { showToast } = useToast();
+    const [searchParams, setSearchParams] = useSearchParams();
 
-    const [showForm, setShowForm] = useState(false);
+    const [showForm, setShowForm] = useState(() => searchParams.get("new") === "1");
+    const [searchQuery, setSearchQuery] = useState("");
     const [name, setName] = useState("");
     const [description, setDescription] = useState("");
     const [icon, setIcon] = useState("🚀");
     const [submitting, setSubmitting] = useState(false);
     const [formError, setFormError] = useState("");
+
+    useEffect(() => {
+        if (searchParams.get("new") === "1") {
+            setShowForm(true);
+            setSearchParams({}, { replace: true });
+        }
+    }, [searchParams, setSearchParams]);
+
+    const filteredProjects = useMemo(() => {
+        const query = searchQuery.trim().toLowerCase();
+        if (!query) return projects || [];
+        return (projects || []).filter(
+            (project) =>
+                String(project.name || "").toLowerCase().includes(query) ||
+                String(project.description || "").toLowerCase().includes(query)
+        );
+    }, [projects, searchQuery]);
 
     useRealtimeEvent(PROJECT_EVENTS, () => {
         refetch({ silent: true });
@@ -39,6 +61,7 @@ export const MyProjects = () => {
             setName("");
             setDescription("");
             setShowForm(false);
+            showToast("Proyecto creado correctamente");
             refetch({ silent: true });
         } catch (err) {
             setFormError(err.message || "No se pudo crear el proyecto.");
@@ -52,6 +75,7 @@ export const MyProjects = () => {
         setFormError("");
         try {
             await apiClient.post("/projects/sample");
+            showToast("Proyecto de ejemplo cargado");
             refetch({ silent: true });
         } catch (err) {
             console.error("Error al cargar el proyecto de ejemplo:", err);
@@ -62,14 +86,12 @@ export const MyProjects = () => {
     };
 
     return (
-        <>
-            <NavbarLogged />
-            <div className="page-container">
+        <div className="page-container">
                 <div className="page-header-card">
                     <div>
                         <h1 className="page-title">Mis Proyectos</h1>
                         <p className="page-subtitle">
-                            Selecciona un proyecto para gestionar sus épicas, historias y tareas.
+                            Seleccioná un proyecto para gestionar sus épicas, historias y tareas.
                         </p>
                     </div>
                     <button
@@ -91,8 +113,12 @@ export const MyProjects = () => {
                         <h3>Crear Nuevo Proyecto</h3>
                         <div className="form-row-grid">
                             <div className="form-field">
-                                <label>Ícono</label>
-                                <select value={icon} onChange={(e) => setIcon(e.target.value)}>
+                                <label htmlFor="project-icon">Ícono</label>
+                                <select
+                                    id="project-icon"
+                                    value={icon}
+                                    onChange={(e) => setIcon(e.target.value)}
+                                >
                                     <option value="🚀">🚀 Lanzamiento</option>
                                     <option value="💻">💻 Desarrollo</option>
                                     <option value="📊">📊 Negocios</option>
@@ -101,8 +127,9 @@ export const MyProjects = () => {
                                 </select>
                             </div>
                             <div className="form-field">
-                                <label>Nombre del Proyecto</label>
+                                <label htmlFor="project-name">Nombre del Proyecto</label>
                                 <input
+                                    id="project-name"
                                     type="text"
                                     placeholder="Ej. Sistema de Inventario"
                                     value={name}
@@ -112,10 +139,11 @@ export const MyProjects = () => {
                             </div>
                         </div>
                         <div className="form-field">
-                            <label>Descripción</label>
+                            <label htmlFor="project-desc">Descripción</label>
                             <input
+                                id="project-desc"
                                 type="text"
-                                placeholder="Describe de qué trata este proyecto..."
+                                placeholder="Describí de qué trata este proyecto..."
                                 value={description}
                                 onChange={(e) => setDescription(e.target.value)}
                                 required
@@ -139,11 +167,55 @@ export const MyProjects = () => {
                 {loadingProjects ? (
                     <LoadingScreen inline message="Cargando tus proyectos..." />
                 ) : projects && projects.length > 0 ? (
-                    <div className="projects-grid">
-                        {projects.map((project) => (
-                            <ProjectCard key={project._id} project={project} />
-                        ))}
-                    </div>
+                    <>
+                        <div className="list-toolbar">
+                            <div className="search-input-box">
+                                <span className="search-input-icon" aria-hidden="true">
+                                    <HiOutlineSearch />
+                                </span>
+                                <input
+                                    id="projects-search"
+                                    type="search"
+                                    className="search-input"
+                                    aria-label="Buscar proyectos"
+                                    placeholder="Buscar proyectos por nombre o descripción..."
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                />
+                                {searchQuery && (
+                                    <button
+                                        type="button"
+                                        className="search-clear-btn"
+                                        onClick={() => setSearchQuery("")}
+                                        aria-label="Limpiar búsqueda"
+                                    >
+                                        <HiOutlineX />
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+
+                        {filteredProjects.length > 0 ? (
+                            <div className="projects-grid">
+                                {filteredProjects.map((project) => (
+                                    <ProjectCard key={project._id} project={project} />
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="empty-search-state">
+                                <p>
+                                    No se encontraron proyectos que coincidan con «{searchQuery}».
+                                </p>
+                                <button
+                                    type="button"
+                                    className="btn-outline"
+                                    onClick={() => setSearchQuery("")}
+                                >
+                                    Limpiar búsqueda
+                                </button>
+                            </div>
+                        )}
+                    </>
                 ) : (
                     <div className="empty-state-card">
                         <p>No hay proyectos registrados todavía.</p>
@@ -167,6 +239,5 @@ export const MyProjects = () => {
                     </div>
                 )}
             </div>
-        </>
     );
 };

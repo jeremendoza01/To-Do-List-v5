@@ -8,6 +8,7 @@ function getBaseCookieOptions() {
         httpOnly: true,
         secure: isProduction,
         sameSite: isProduction ? 'none' : 'lax',
+        ...(isProduction ? { partitioned: true } : {}),
         path: '/api/v1/auth',
     };
 }

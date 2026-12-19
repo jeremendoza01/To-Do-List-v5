@@ -8,6 +8,28 @@ import {
     setAccessToken,
 } from "../services/apiClient";
 
+const SESSION_HINT_KEY = "tasktracker_has_session";
+
+const readSessionHint = () => {
+    try {
+        return localStorage.getItem(SESSION_HINT_KEY) === "1";
+    } catch {
+        return false;
+    }
+};
+
+const writeSessionHint = (active) => {
+    try {
+        if (active) {
+            localStorage.setItem(SESSION_HINT_KEY, "1");
+        } else {
+            localStorage.removeItem(SESSION_HINT_KEY);
+        }
+    } catch {
+        // Ignorar si el almacenamiento local está bloqueado
+    }
+};
+
 const toAppUser = (apiUser) => {
     if (!apiUser) return null;
     return {
@@ -26,9 +48,10 @@ const toAppUser = (apiUser) => {
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [accessToken, setAccessTokenState] = useState(null);
-    const [isLoading, setIsLoading] = useState(true);
+    const [isLoading, setIsLoading] = useState(() => readSessionHint());
 
     const handleForcedSignOut = useCallback(() => {
+        writeSessionHint(false);
         setAccessTokenState(null);
         setUser(null);
     }, []);
@@ -46,8 +69,20 @@ export const AuthProvider = ({ children }) => {
 
     useEffect(() => {
         // Limpia restos de sesiones antiguas basadas en localStorage
-        localStorage.removeItem("authToken");
-        localStorage.removeItem("user");
+        try {
+            localStorage.removeItem("token");
+            localStorage.removeItem("authToken");
+            localStorage.removeItem("user");
+        } catch {
+            // Ignorar si el almacenamiento local está bloqueado
+        }
+
+        // Solo consulta /auth/refresh si existe una bandera local de sesión previa
+        // (evita el 401 innecesario en consola para visitantes sin sesión)
+        if (!readSessionHint()) {
+            setIsLoading(false);
+            return undefined;
+        }
 
         let isMounted = true;
 
@@ -55,9 +90,11 @@ export const AuthProvider = ({ children }) => {
             .then((sessionData) => {
                 if (!isMounted) return;
                 if (sessionData?.accessToken && sessionData?.user) {
+                    writeSessionHint(true);
                     setAccessTokenState(sessionData.accessToken);
                     setUser(toAppUser(sessionData.user));
                 } else {
+                    writeSessionHint(false);
                     setAccessTokenState(null);
                     setUser(null);
                 }
@@ -76,7 +113,7 @@ export const AuthProvider = ({ children }) => {
     const login = async (username, password) => {
         const cleanIdentifier = String(username || "").trim();
         if (!cleanIdentifier) {
-            throw new Error("Ingresa tu nombre de usuario.");
+            throw new Error("Ingresá tu nombre de usuario.");
         }
 
         const { data } = await apiClient.post(
@@ -86,6 +123,7 @@ export const AuthProvider = ({ children }) => {
         );
 
         setAccessToken(data.accessToken);
+        writeSessionHint(true);
         const appUser = toAppUser(data.user);
         setUser(appUser);
         return appUser;
@@ -105,6 +143,7 @@ export const AuthProvider = ({ children }) => {
         );
 
         setAccessToken(data.accessToken);
+        writeSessionHint(true);
         const appUser = toAppUser(data.user);
         setUser(appUser);
         return appUser;
@@ -129,6 +168,7 @@ export const AuthProvider = ({ children }) => {
         } catch {
             // Incluso si el servidor no responde, limpiamos el estado en memoria
         } finally {
+            writeSessionHint(false);
             clearAccessToken();
             setUser(null);
         }

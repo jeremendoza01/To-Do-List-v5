@@ -4,6 +4,7 @@ import { RouterProvider } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthProvider.jsx";
 import { RealtimeProvider } from "./realtime/RealtimeProvider.jsx";
 import { ThemeProvider } from "./theme/ThemeProvider.jsx";
+import { ToastProvider } from "./toast/ToastProvider.jsx";
 import "./index.css";
 import router from "./routes/Router";
 
@@ -12,7 +13,9 @@ createRoot(document.getElementById("root")).render(
     <ThemeProvider>
       <AuthProvider>
         <RealtimeProvider>
-          <RouterProvider router={router} />
+          <ToastProvider>
+            <RouterProvider router={router} />
+          </ToastProvider>
         </RealtimeProvider>
       </AuthProvider>
     </ThemeProvider>

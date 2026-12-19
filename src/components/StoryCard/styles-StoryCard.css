@@ -2,19 +2,23 @@
     text-decoration: none;
     color: inherit;
     display: block;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .story-card {
     background-color: var(--card-bg);
     border: 1px solid var(--border-color);
-    border-left: 5px solid var(--status-todo-accent);
-    border-radius: 12px;
+    border-left: 3px solid var(--status-todo-accent);
+    border-radius: 16px;
     padding: 20px 22px;
-    min-height: 175px;
+    min-height: 178px;
+    min-width: 0;
+    max-width: 100%;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    transition: all 0.2s ease;
+    transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
     box-shadow: var(--shadow-sm);
     cursor: pointer;
 }
@@ -33,8 +37,7 @@
 
 .story-card:hover {
     box-shadow: var(--shadow-md);
-    transform: translateY(-4px);
-    border-color: var(--primary);
+    transform: translateY(-3px);
 }
 
 .story-card.status-todo:hover {
@@ -64,7 +67,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     border: 1px solid transparent;
     flex-shrink: 0;
 }
@@ -85,24 +88,26 @@
 }
 
 .story-status-pill {
-    font-size: 0.76rem;
-    font-weight: 700;
+    font-size: 0.74rem;
+    font-weight: 600;
 }
 
 .name {
-    font-size: 1.15rem;
+    font-size: 1.06rem;
     font-weight: 700;
     color: var(--text-main);
-    margin: 0 0 8px;
+    margin: 0 0 6px;
     text-align: left;
+    overflow-wrap: anywhere;
 }
 
 .description {
-    font-size: 0.92rem;
+    font-size: 0.88rem;
     color: var(--text-muted);
-    line-height: 1.45;
+    line-height: 1.5;
     margin: 0 0 16px;
     text-align: left;
+    overflow-wrap: anywhere;
 }
 
 .story-card-footer {
@@ -114,13 +119,21 @@
 }
 
 .story-points {
-    font-size: 0.82rem;
-    font-weight: 700;
+    font-size: 0.8rem;
+    font-weight: 600;
     color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
 }
 
 .story-cta {
-    font-size: 0.86rem;
-    font-weight: 700;
-    color: var(--primary);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--primary-text);
+}
+
+@media (max-width: 480px) {
+    .story-card {
+        padding: 18px 16px;
+        min-height: 154px;
+    }
 }

@@ -14,6 +14,9 @@
 .task-modal-card {
     width: 100%;
     max-width: 500px;
+    max-height: calc(100dvh - 28px);
+    display: flex;
+    flex-direction: column;
     background-color: var(--card-bg);
     border: 1px solid var(--border-color);
     border-top: 4px solid var(--primary);
@@ -102,6 +105,8 @@
 .task-modal-form {
     display: flex;
     flex-direction: column;
+    min-height: 0;
+    flex: 1;
 }
 
 .task-modal-body {
@@ -109,6 +114,7 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
+    overflow-y: auto;
 }
 
 .task-modal-body .form-error-banner {
@@ -168,7 +174,7 @@
     outline: none;
     border-color: var(--primary);
     background-color: var(--card-bg);
-    box-shadow: 0 0 0 3px rgba(23, 162, 184, 0.22);
+    box-shadow: 0 0 0 3px var(--primary-ring);
 }
 
 .task-modal-field input:disabled,
@@ -220,6 +226,11 @@
         padding: 18px;
     }
 
+    .task-modal-field input,
+    .task-modal-field textarea {
+        font-size: 16px;
+    }
+
     .task-modal-footer {
         padding: 14px 18px 18px;
     }
@@ -228,6 +239,17 @@
     .task-modal-footer .btn-primary {
         flex: 1;
         text-align: center;
+    }
+}
+
+@media (max-width: 400px) {
+    .task-modal-footer {
+        flex-direction: column-reverse;
+    }
+
+    .task-modal-footer .btn-outline,
+    .task-modal-footer .btn-primary {
+        width: 100%;
     }
 }
 

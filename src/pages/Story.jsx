@@ -1,11 +1,12 @@
 import { useCallback, useMemo, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import NavbarLogged from "../components/NavbarLogged/NavbarLogged";
 import LoadingScreen from "../components/LoadingScreen/LoadingScreen";
+import { ConfirmModal } from "../components/ConfirmModal/ConfirmModal";
 import { useFetchStoryById } from "../hooks/hookStoriesById";
 import { useFetchUsersById } from "../hooks/hookUsersById";
 import { useFetchTasksStory } from "../hooks/hookTasksStory";
 import { useRealtimeEvent } from "../realtime/useRealtime";
+import { useToast } from "../toast/useToast";
 import { TaskList } from "../components/Task/TaskList";
 import { TaskModal } from "../components/Task/TaskModal";
 import { apiClient } from "../services/apiClient";
@@ -25,6 +26,7 @@ const STORY_PAGE_EVENTS = [
 export const Story = () => {
     const { storyId, projectId, epicId } = useParams();
     const navigate = useNavigate();
+    const { showToast } = useToast();
 
     const { data: story, loading: loadingStory, refetch: refetchStory } = useFetchStoryById(storyId);
     const ownerId = useMemo(() => story?.owner, [story]);
@@ -48,6 +50,8 @@ export const Story = () => {
 
     const [submitting, setSubmitting] = useState(false);
     const [actionError, setActionError] = useState("");
+    const [confirmAction, setConfirmAction] = useState(null);
+    const [confirmLoading, setConfirmLoading] = useState(false);
 
     const resolvedProjectId = projectId || story?.project_id;
     const resolvedEpicId = epicId || story?.epic;
@@ -92,6 +96,7 @@ export const Story = () => {
         setActionError("");
         try {
             await apiClient.patch(`/stories/${storyId}`, { status: newStatus });
+            showToast(`Estado actualizado a "${newStatus}"`);
             refetchStory({ silent: true });
         } catch (err) {
             setActionError(err.message || "No se pudo actualizar el estado de la historia.");
@@ -122,6 +127,7 @@ export const Story = () => {
                 points: Number(editStoryPoints) || 0,
             });
             setShowEditStoryForm(false);
+            showToast("Historia actualizada");
             refetchStory({ silent: true });
         } catch (err) {
             setActionError(err.message || "No se pudo actualizar la historia.");
@@ -130,22 +136,9 @@ export const Story = () => {
         }
     };
 
-    const handleDeleteStory = async () => {
+    const handleDeleteStory = () => {
         if (!storyId) return;
-        const confirmed = window.confirm(
-            "¿Seguro que deseas eliminar esta historia de usuario y todas sus tareas?"
-        );
-        if (!confirmed) return;
-
-        setSubmitting(true);
-        setActionError("");
-        try {
-            await apiClient.delete(`/stories/${storyId}`);
-            navigateBackAfterDelete();
-        } catch (err) {
-            setActionError(err.message || "No se pudo eliminar la historia.");
-            setSubmitting(false);
-        }
+        setConfirmAction({ type: "story" });
     };
 
     const handleCloseTaskModal = useCallback(() => {
@@ -170,6 +163,7 @@ export const Story = () => {
             });
 
             handleCloseTaskModal();
+            showToast("Tarea creada");
             refetch({ silent: true });
         } catch (err) {
             console.error("Error al agregar la tarea:", err);
@@ -208,6 +202,7 @@ export const Story = () => {
             });
 
             handleCloseTaskModal();
+            showToast("Tarea actualizada");
             refetch({ silent: true });
         } catch (err) {
             console.error("Error al actualizar la tarea:", err);
@@ -228,22 +223,50 @@ export const Story = () => {
         }
     };
 
-    const handleDeleteTask = async (taskId) => {
-        if (!window.confirm("¿Estás seguro de que deseas eliminar esta tarea?")) return;
+    const handleDeleteTask = (taskId) => {
+        setConfirmAction({ type: "task", taskId });
+    };
+
+    const handleConfirmDelete = async () => {
+        if (!confirmAction) return;
+        setConfirmLoading(true);
         setActionError("");
-        try {
-            await apiClient.delete(`/tasks/${taskId}`);
-            refetch({ silent: true });
-        } catch (err) {
-            console.error("Error al eliminar la tarea:", err);
-            setActionError(err.message || "No se pudo eliminar la tarea.");
+
+        if (confirmAction.type === "story") {
+            setSubmitting(true);
+            try {
+                await apiClient.delete(`/stories/${storyId}`);
+                setConfirmAction(null);
+                showToast("Historia eliminada");
+                navigateBackAfterDelete();
+            } catch (err) {
+                setConfirmAction(null);
+                setActionError(err.message || "No se pudo eliminar la historia.");
+                setSubmitting(false);
+            } finally {
+                setConfirmLoading(false);
+            }
+            return;
+        }
+
+        if (confirmAction.type === "task") {
+            try {
+                await apiClient.delete(`/tasks/${confirmAction.taskId}`);
+                setConfirmAction(null);
+                showToast("Tarea eliminada");
+                refetch({ silent: true });
+            } catch (err) {
+                console.error("Error al eliminar la tarea:", err);
+                setConfirmAction(null);
+                setActionError(err.message || "No se pudo eliminar la tarea.");
+            } finally {
+                setConfirmLoading(false);
+            }
         }
     };
 
     return (
-        <>
-            <NavbarLogged />
-            <div className="container-story">
+        <div className="container-story">
                 <nav className="breadcrumb-nav">
                     <Link to="/home">Panel</Link>
                     <span>/</span>
@@ -276,8 +299,9 @@ export const Story = () => {
                             </div>
                             <div className="hero-actions-group">
                                 <div className="story-status-control">
-                                    <label>Estado:</label>
+                                    <label htmlFor="story-status-select">Estado:</label>
                                     <select
+                                        id="story-status-select"
                                         value={story.status || "Por hacer"}
                                         onChange={(e) => handleStatusChange(e.target.value)}
                                     >
@@ -310,8 +334,9 @@ export const Story = () => {
                                 <h3>Editar Historia de Usuario</h3>
                                 <div className="form-row-grid">
                                     <div className="form-field">
-                                        <label>Título</label>
+                                        <label htmlFor="edit-story-title">Título</label>
                                         <input
+                                            id="edit-story-title"
                                             type="text"
                                             value={editStoryName}
                                             onChange={(e) => setEditStoryName(e.target.value)}
@@ -319,8 +344,9 @@ export const Story = () => {
                                         />
                                     </div>
                                     <div className="form-field">
-                                        <label>Estado</label>
+                                        <label htmlFor="edit-story-status">Estado</label>
                                         <select
+                                            id="edit-story-status"
                                             value={editStoryStatus}
                                             onChange={(e) => setEditStoryStatus(e.target.value)}
                                         >
@@ -330,8 +356,9 @@ export const Story = () => {
                                         </select>
                                     </div>
                                     <div className="form-field">
-                                        <label>Puntos</label>
+                                        <label htmlFor="edit-story-points">Puntos</label>
                                         <input
+                                            id="edit-story-points"
                                             type="number"
                                             min="0"
                                             max="21"
@@ -341,8 +368,9 @@ export const Story = () => {
                                     </div>
                                 </div>
                                 <div className="form-field">
-                                    <label>Descripción</label>
+                                    <label htmlFor="edit-story-desc">Descripción</label>
                                     <input
+                                        id="edit-story-desc"
                                         type="text"
                                         value={editStoryDesc}
                                         onChange={(e) => setEditStoryDesc(e.target.value)}
@@ -484,7 +512,21 @@ export const Story = () => {
                         Los datos de la historia no están disponibles.
                     </div>
                 )}
+
+                <ConfirmModal
+                    isOpen={Boolean(confirmAction)}
+                    title={confirmAction?.type === "story" ? "Eliminar historia" : "Eliminar tarea"}
+                    message={
+                        confirmAction?.type === "story"
+                            ? "¿Seguro que querés eliminar esta historia de usuario y todas sus tareas?"
+                            : "¿Seguro que querés eliminar esta tarea?"
+                    }
+                    confirmLabel="Sí, eliminar"
+                    variant="danger"
+                    loading={confirmLoading}
+                    onConfirm={handleConfirmDelete}
+                    onCancel={() => setConfirmAction(null)}
+                />
             </div>
-        </>
     );
 };

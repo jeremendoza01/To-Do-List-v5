@@ -1,6 +1,7 @@
-import { HiOutlineHome } from "react-icons/hi";
+import { HiArrowLeft } from "react-icons/hi";
 import { Link } from "react-router-dom";
 import ThemeToggle from "../ThemeToggle/ThemeToggle";
+import BrandLogoMark from "../BrandLogo/BrandLogoMark";
 import "../Navbar/styles.css";
 
 function NavbarLogin() {
@@ -8,23 +9,16 @@ function NavbarLogin() {
         <header className="top-navbar">
             <div className="top-navbar-inner">
                 <div className="top-navbar-left">
-                    <Link
-                        to="/"
-                        className="navbar-icon-btn"
-                        aria-label="Volver al inicio"
-                        title="Volver al inicio"
-                    >
-                        <HiOutlineHome />
-                    </Link>
                     <Link to="/" className="navbar-brand">
-                        <span className="brand-dot" />
-                        TASK TRACKER
+                        <BrandLogoMark />
+                        <span>Task Tracker</span>
                     </Link>
                 </div>
                 <div className="nav-auth-buttons">
                     <ThemeToggle />
-                    <Link to="/" className="text-register">
-                        Volver al Inicio
+                    <Link to="/" className="text-register nav-back-home">
+                        <HiArrowLeft aria-hidden="true" />
+                        <span>Volver al inicio</span>
                     </Link>
                 </div>
             </div>

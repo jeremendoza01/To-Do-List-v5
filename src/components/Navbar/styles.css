@@ -1,8 +1,8 @@
-/* Estilos unificados de barra de navegación superior y menú lateral */
+/* Barra de navegación pública (Landing, Login, Register) estilo TailAdmin */
 .top-navbar {
     background-color: var(--header-bg);
-    color: #ffffff;
-    height: 64px;
+    color: var(--header-text);
+    height: 68px;
     padding: 0 24px;
     display: flex;
     align-items: center;
@@ -10,8 +10,6 @@
     top: 0;
     z-index: 900;
     border-bottom: 1px solid var(--header-border);
-    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.2);
-    font-family: "Poppins", "Noto Sans", sans-serif;
 }
 
 .top-navbar-inner {
@@ -28,30 +26,29 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    min-width: 0;
 }
 
 .navbar-icon-btn {
     width: 40px;
     height: 40px;
     border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background-color: rgba(255, 255, 255, 0.06);
-    color: #ffffff;
+    border: 1px solid var(--border-color);
+    background-color: transparent;
+    color: var(--text-muted);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.35rem;
+    font-size: 1.25rem;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.16s ease;
     text-decoration: none;
     padding: 0;
 }
 
 .navbar-icon-btn:hover {
-    background-color: #17a2b8;
-    border-color: #17a2b8;
-    color: #ffffff;
-    transform: translateY(-1px);
+    background-color: var(--surface-subtle);
+    color: var(--text-main);
 }
 
 .mobile-only-btn {
@@ -62,250 +59,82 @@
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    font-size: 1.15rem;
+    font-size: 1.16rem;
     font-weight: 700;
-    letter-spacing: 0.6px;
-    color: #ffffff;
+    letter-spacing: -0.02em;
+    color: var(--text-main);
     text-decoration: none;
-    margin-left: 4px;
+    margin-left: 2px;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
-.brand-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background-color: #17a2b8;
-    box-shadow: 0 0 8px #17a2b8;
-    display: inline-block;
-}
-
-/* Botones de autenticación (Navbar pública) */
+/* Botones de autenticación en Navbar pública */
 .nav-auth-buttons {
     display: flex;
     align-items: center;
     gap: 10px;
+    flex-shrink: 0;
 }
 
 .text-login {
-    font-size: 0.92rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.88rem;
     font-weight: 600;
     color: #ffffff;
     text-decoration: none;
-    padding: 8px 16px;
-    background-color: #17a2b8;
-    border-radius: 8px;
-    transition: all 0.2s ease;
+    padding: 9px 16px;
+    background-color: var(--primary);
+    border: 1px solid var(--primary);
+    border-radius: 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(70, 95, 255, 0.26);
+    transition: all 0.18s ease;
 }
 
 .text-login:hover {
-    background-color: #117a8b;
+    background-color: var(--primary-dark);
+    border-color: var(--primary-dark);
     transform: translateY(-1px);
 }
 
 .text-register {
-    font-size: 0.92rem;
-    font-weight: 600;
-    color: #e2e8f0;
-    text-decoration: none;
-    padding: 7px 15px;
-    background-color: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 8px;
-    transition: all 0.2s ease;
-}
-
-.text-register:hover {
-    background-color: rgba(255, 255, 255, 0.14);
-    color: #ffffff;
-}
-
-/* Enlaces centrales en escritorio */
-.desktop-nav-links {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.desktop-nav-link {
-    color: #cbd5e1;
-    text-decoration: none;
-    font-size: 0.92rem;
-    font-weight: 600;
-    padding: 8px 14px;
-    border-radius: 8px;
-    transition: all 0.2s ease;
-}
-
-.desktop-nav-link:hover {
-    color: #ffffff;
-    background-color: rgba(255, 255, 255, 0.08);
-}
-
-.desktop-nav-link.active {
-    color: #ffffff;
-    background-color: #17a2b8;
-}
-
-/* Píldora de usuario a la derecha */
-.top-navbar-right {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-/* Indicador de conexión WebSocket en tiempo real */
-.realtime-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 10px;
-    border-radius: 999px;
-    font-size: 0.76rem;
-    font-weight: 600;
-    letter-spacing: 0.2px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background-color: rgba(255, 255, 255, 0.06);
-    color: #e2e8f0;
-    user-select: none;
-}
-
-.realtime-pill.is-live {
-    border-color: rgba(74, 222, 128, 0.35);
-    background-color: rgba(34, 197, 94, 0.14);
-    color: #bbf7d0;
-}
-
-.realtime-pill.is-reconnecting {
-    border-color: rgba(251, 191, 36, 0.4);
-    background-color: rgba(245, 158, 11, 0.16);
-    color: #fde68a;
-}
-
-.realtime-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    flex-shrink: 0;
-}
-
-.realtime-pill.is-live .realtime-dot {
-    background-color: #4ade80;
-    box-shadow: 0 0 8px rgba(74, 222, 128, 0.75);
-    animation: realtimePulse 2.2s ease-in-out infinite;
-}
-
-.realtime-pill.is-reconnecting .realtime-dot {
-    background-color: #fbbf24;
-    animation: realtimePulse 1s ease-in-out infinite;
-}
-
-@keyframes realtimePulse {
-    0%, 100% {
-        opacity: 1;
-        transform: scale(1);
-    }
-    50% {
-        opacity: 0.45;
-        transform: scale(0.85);
-    }
-}
-
-/* Indicador de conexión WebSocket en tiempo real */
-.realtime-status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 10px;
-    border-radius: 999px;
-    font-size: 0.76rem;
-    font-weight: 600;
-    letter-spacing: 0.2px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background-color: rgba(255, 255, 255, 0.06);
-    color: #e2e8f0;
-    user-select: none;
-}
-
-.realtime-status-pill.is-live {
-    border-color: rgba(74, 222, 128, 0.35);
-    background-color: rgba(34, 197, 94, 0.14);
-    color: #bbf7d0;
-}
-
-.realtime-status-pill.is-reconnecting {
-    border-color: rgba(251, 191, 36, 0.4);
-    background-color: rgba(245, 158, 11, 0.14);
-    color: #fde68a;
-}
-
-.realtime-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    flex-shrink: 0;
-}
-
-.realtime-status-pill.is-live .realtime-dot {
-    background-color: #4ade80;
-    box-shadow: 0 0 8px rgba(74, 222, 128, 0.85);
-    animation: realtime-pulse 2.2s ease-in-out infinite;
-}
-
-.realtime-status-pill.is-reconnecting .realtime-dot {
-    background-color: #fbbf24;
-    animation: realtime-pulse 1.1s ease-in-out infinite;
-}
-
-@keyframes realtime-pulse {
-    0%, 100% {
-        opacity: 1;
-        transform: scale(1);
-    }
-    50% {
-        opacity: 0.55;
-        transform: scale(0.85);
-    }
-}
-
-.navbar-user-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 5px 12px 5px 6px;
-    border-radius: 999px;
-    background-color: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: #ffffff;
-    text-decoration: none;
-    font-size: 0.9rem;
-    font-weight: 600;
-    transition: all 0.2s ease;
-}
-
-.navbar-user-pill:hover,
-.navbar-user-pill.active {
-    background-color: rgba(23, 162, 184, 0.25);
-    border-color: #17a2b8;
-}
-
-.navbar-avatar {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background-color: #17a2b8;
-    color: #ffffff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.85rem;
-    font-weight: 700;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-main);
+    text-decoration: none;
+    padding: 9px 15px;
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all 0.18s ease;
 }
 
-/* Backdrop y Sidebar Drawer */
+.text-register:hover {
+    background-color: var(--primary-light);
+    border-color: var(--primary);
+    color: var(--primary-text);
+}
+
+.nav-back-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Backdrop y Sidebar móvil de Navbar pública */
 .sidebar-backdrop {
     position: fixed;
     inset: 0;
-    background-color: rgba(15, 23, 42, 0.55);
+    background-color: rgba(16, 24, 40, 0.55);
     backdrop-filter: blur(2px);
     z-index: 998;
 }
@@ -313,17 +142,18 @@
 .sidebar-drawer {
     position: fixed;
     top: 0;
-    left: -290px;
-    width: 280px;
+    left: -300px;
+    width: min(270px, 85vw);
     height: 100vh;
+    height: 100dvh;
     background-color: var(--sidebar-bg);
-    color: #ffffff;
+    border-right: 1px solid var(--sidebar-border);
+    color: var(--text-main);
     z-index: 1000;
     display: flex;
     flex-direction: column;
-    transition: left 0.28s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 6px 0 24px rgba(0, 0, 0, 0.3);
-    font-family: "Poppins", "Noto Sans", sans-serif;
+    transition: left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: var(--shadow-lg);
 }
 
 .sidebar-drawer.open {
@@ -331,17 +161,17 @@
 }
 
 .sidebar-header {
-    height: 64px;
+    height: 68px;
     padding: 0 20px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid var(--sidebar-border);
 }
 
 .sidebar-nav {
     flex: 1;
-    padding: 20px 16px;
+    padding: 18px 14px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -353,36 +183,42 @@
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
 }
 
 .sidebar-link {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 12px 16px;
+    gap: 11px;
+    padding: 11px 14px;
     border-radius: 10px;
-    color: #cbd5e1;
+    color: var(--sidebar-text);
     text-decoration: none;
-    font-size: 0.96rem;
-    font-weight: 600;
-    transition: all 0.2s ease;
+    font-size: 0.92rem;
+    font-weight: 500;
+    transition: all 0.16s ease;
     text-align: left;
 }
 
+.sidebar-link-icon {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    opacity: 0.85;
+}
+
+.sidebar-link.active .sidebar-link-icon {
+    opacity: 1;
+}
+
 .sidebar-link:hover {
-    background-color: rgba(255, 255, 255, 0.08);
-    color: #ffffff;
+    background-color: var(--sidebar-hover);
+    color: var(--text-main);
 }
 
 .sidebar-link.active {
-    background-color: #17a2b8;
-    color: #ffffff;
-}
-
-.sidebar-footer {
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    padding-top: 16px;
+    background-color: var(--sidebar-active-bg);
+    color: var(--sidebar-active-text);
+    font-weight: 600;
 }
 
 @media (max-width: 780px) {
@@ -394,48 +230,67 @@
         display: inline-flex;
     }
 
-    .desktop-nav-links {
-        display: none;
-    }
-
-    .navbar-username {
-        display: none;
-    }
-
-    .realtime-label {
-        display: none;
-    }
-
-    .realtime-status-pill {
-        padding: 6px;
-    }
-
-    .realtime-label {
-        display: none;
-    }
-
-    .realtime-pill {
-        padding: 7px;
-    }
-
-    .navbar-user-pill {
-        padding: 4px;
-    }
-
     .navbar-brand {
-        font-size: 1rem;
-        gap: 7px;
+        font-size: 1.04rem;
+        gap: 9px;
     }
 
     .text-login,
     .text-register {
-        padding: 7px 11px;
+        padding: 8px 13px;
         font-size: 0.84rem;
     }
 }
 
-@media (max-width: 420px) {
-    .nav-auth-buttons .text-register {
+@media (max-width: 640px) {
+    .nav-auth-buttons .text-register:not(.nav-back-home) {
         display: none;
+    }
+}
+
+@media (max-width: 420px) {
+    .top-navbar {
+        height: 60px;
+        padding: 0 12px;
+    }
+
+    .top-navbar-inner {
+        gap: 8px;
+    }
+
+    .top-navbar-left {
+        gap: 8px;
+    }
+
+    .navbar-icon-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 1.15rem;
+    }
+
+    .navbar-brand {
+        font-size: 0.98rem;
+        gap: 8px;
+    }
+
+    .navbar-brand .brand-logo-mark {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+    }
+
+    .nav-auth-buttons {
+        gap: 7px;
+    }
+
+    .text-login {
+        padding: 7px 12px;
+        font-size: 0.82rem;
+    }
+
+    .nav-back-home {
+        padding: 6px 10px;
+        font-size: 0.8rem;
+        gap: 4px;
     }
 }
