@@ -2,7 +2,7 @@ const API_BASE_URL = (
     import.meta.env.VITE_API_URL || "http://localhost:3000/api/v1"
 ).replace(/\/+$/, "");
 
-// Access Token almacenado ÚNICAMENTE en memoria (nunca en localStorage ni sessionStorage)
+// Access Token almacenado ÚNICAMENTE en memoria
 let inMemoryAccessToken = null;
 let refreshPromise = null;
 let initialRestorePromise = null;
